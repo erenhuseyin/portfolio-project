@@ -6,15 +6,23 @@
     "node": ">=24.0.0"
   },
   "scripts": {
-    "dev": "next dev",
+    "dev": "next dev -p 5460",
     "build": "next build",
-    "start": "next start",
+    "start": "next start -p 5460",
     "lint": "next lint"
   },
   "dependencies": {
     "@emailjs/browser": "^4.4.1",
-    "@react-email/components": "^0.0.22",
-    "@react-email/tailwind": "^0.0.19",
+    "@supabase/ssr": "^0.12.4",
+    "@supabase/supabase-js": "^2.112.2",
+    "@tiptap/extension-image": "^3.30.1",
+    "@tiptap/extension-link": "^3.30.1",
+    "@tiptap/extension-text-style": "^3.30.1",
+    "@tiptap/extension-underline": "^3.30.1",
+    "@tiptap/pm": "^3.30.1",
+    "@tiptap/react": "^3.30.1",
+    "@tiptap/starter-kit": "^3.30.1",
+    "@tiptap/suggestion": "^3.30.1",
     "@types/node": "22.1.0",
     "@types/react": "18.3.3",
     "@types/react-dom": "18.3.0",
@@ -24,18 +32,20 @@
     "eslint-config-next": "^16.2.2",
     "framer-motion": "^11.3.21",
     "next": "^16.2.2",
-    "postcss": "8.4.40",
+    "postcss": "^8.5.26",
     "react": "18.3.1",
     "react-dom": "18.3.1",
     "react-hot-toast": "^2.4.1",
     "react-icons": "^5.2.1",
     "react-intersection-observer": "^9.13.0",
     "react-vertical-timeline-component": "^3.6.0",
-    "resend": "^0.16.0",
+    "sanitize-html": "^2.17.6",
     "tailwindcss": "3.4.7",
     "typescript": "5.5.4"
   },
   "devDependencies": {
-    "@types/react-vertical-timeline-component": "^3.3.6"
+    "@tailwindcss/typography": "^0.5.20",
+    "@types/react-vertical-timeline-component": "^3.3.6",
+    "@types/sanitize-html": "^2.16.1"
   }
 }
