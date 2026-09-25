@@ -99,6 +99,7 @@ export default function Intro() {
           dark:bg-white/10 dark:text-white/60"
           href="https://www.linkedin.com/in/erenhuseyin/"
           target="_blank"
+          rel="noopener noreferrer"
         >
           <BsLinkedin />
         </a>
@@ -109,6 +110,7 @@ export default function Intro() {
           cursor-pointer borderBlack dark:bg-white/10 dark:text-white/60"
           href="https://github.com/erenhuseyin"
           target="_blank"
+          rel="noopener noreferrer"
         >
           <FaGithubSquare />
         </a>
