@@ -1,9 +1,11 @@
 "use client";
 
 import Image from "next/image";
-import { LuDownload, LuGraduationCap } from "react-icons/lu";
-import { education } from "@/lib/site/content";
+import { LuDownload, LuGraduationCap, LuPresentation, LuTent } from "react-icons/lu";
+import { education, volunteering } from "@/lib/site/content";
 import { useSite } from "./site-provider";
+
+const volunteerIcons = { camp: LuTent, teacher: LuPresentation } as const;
 
 // Blueprint-style corner marks around the photo frame.
 const corners = [
@@ -27,12 +29,23 @@ export default function Hero() {
           {t.hero.title}
         </h1>
         <p className="mt-6 max-w-[52ch] text-lg leading-relaxed text-bp-muted">{t.hero.intro}</p>
-        <p className="mt-6 flex items-start gap-2 font-plex-mono text-sm text-bp-muted">
-          <LuGraduationCap aria-hidden size={16} className="mt-0.5 shrink-0 text-bp-accent" />
-          <span>
-            {education.degree[lang]} · {education.school[lang]} · {education.period}
-          </span>
-        </p>
+        <ul className="mt-6 grid gap-2 font-plex-mono text-sm text-bp-muted">
+          <li className="flex items-start gap-2">
+            <LuGraduationCap aria-hidden size={16} className="mt-0.5 shrink-0 text-bp-accent" />
+            <span>
+              {education.degree[lang]} · {education.school[lang]} · {education.period}
+            </span>
+          </li>
+          {volunteering.map((v) => {
+            const Icon = volunteerIcons[v.id as keyof typeof volunteerIcons];
+            return (
+              <li key={v.id} className="flex items-start gap-2">
+                <Icon aria-hidden size={16} className="mt-0.5 shrink-0 text-bp-accent" />
+                <span>{[v.role[lang], v.org?.[lang], v.period].filter(Boolean).join(" · ")}</span>
+              </li>
+            );
+          })}
+        </ul>
         <a
           href={`/cv/Huseyin-Eren-CV-${lang.toUpperCase()}.pdf`}
           download={`Huseyin-Eren-CV-${lang.toUpperCase()}.pdf`}

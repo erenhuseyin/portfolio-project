@@ -1,14 +1,9 @@
 "use client";
 
-import { useState } from "react";
-import { FiArrowUpRight } from "react-icons/fi";
-import { experiences, type Arch, type Demo, type Experience as Item, type Localized } from "@/lib/site/content";
-import DetailDialog from "./detail-dialog";
+import { experiences, type Demo, type Experience as Item, type Localized } from "@/lib/site/content";
 import SectionHeading from "./section-heading";
 import { useSite } from "./site-provider";
-import CrmArchitecture from "./viz/crm-architecture";
 import CrmPipeline from "./viz/crm-pipeline";
-import MicroserviceGrid from "./viz/microservice-grid";
 import { PosDemo, TransferDemo } from "./viz/vpos";
 
 /*
@@ -20,7 +15,6 @@ const demos: Record<Demo, React.ComponentType> = { pos: PosDemo, transfer: Trans
 
 export default function Experience() {
   const { t } = useSite();
-  const [arch, setArch] = useState<Arch | null>(null);
 
   return (
     <section aria-labelledby="experience-title" className="py-16 sm:py-20">
@@ -28,18 +22,14 @@ export default function Experience() {
 
       <ol>
         {experiences.map((item) => (
-          <Role key={item.id} item={item} onArch={setArch} />
+          <Role key={item.id} item={item} />
         ))}
       </ol>
-
-      <DetailDialog open={arch !== null} onClose={() => setArch(null)} labelledBy="arch-title" closeLabel={t.experience.close}>
-        {arch && <ArchDetails arch={arch} />}
-      </DetailDialog>
     </section>
   );
 }
 
-function Role({ item, onArch }: { item: Item; onArch: (a: Arch) => void }) {
+function Role({ item }: { item: Item }) {
   const { t, lang } = useSite();
   const current = item.end === null;
   const period = `${item.start} — ${item.end ?? t.experience.present}`;
@@ -62,7 +52,6 @@ function Role({ item, onArch }: { item: Item; onArch: (a: Arch) => void }) {
           <p className="text-bp-muted">{item.org[lang]}</p>
           <p className="mt-3 max-w-[62ch] leading-relaxed text-bp-muted">{item.description[lang]}</p>
           {item.bullets && <Bullets items={item.bullets} />}
-          {item.arch && <ArchLink onClick={() => onArch(item.arch!)} />}
         </Step>
 
         {item.projects && (
@@ -73,7 +62,6 @@ function Role({ item, onArch }: { item: Item; onArch: (a: Arch) => void }) {
                 <Step demo={p.demo}>
                   <h4 className="font-semibold leading-snug">{p.name[lang]}</h4>
                   <Bullets items={p.bullets} />
-                  {p.arch && <ArchLink onClick={() => onArch(p.arch!)} />}
                 </Step>
               </li>
             ))}
@@ -112,35 +100,5 @@ function Bullets({ items }: { items: Localized[] }) {
         </li>
       ))}
     </ul>
-  );
-}
-
-function ArchLink({ onClick }: { onClick: () => void }) {
-  const { t } = useSite();
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className="tap mt-3 inline-flex items-center gap-1 font-plex-mono text-xs text-bp-accent underline-offset-4 hover:underline"
-    >
-      {t.experience.arch}
-      <FiArrowUpRight aria-hidden size={13} />
-    </button>
-  );
-}
-
-function ArchDetails({ arch }: { arch: Arch }) {
-  const { t } = useSite();
-  const e = t.experience;
-  const [title, caption, Diagram] =
-    arch === "crm" ? [e.crmArchTitle, e.crmArchCaption, CrmArchitecture] : [e.archTitle, e.archCaption, MicroserviceGrid];
-  return (
-    <div className="p-6 sm:p-8">
-      <h2 id="arch-title" className="mb-6 pr-10 text-xl font-semibold tracking-[-0.02em]">
-        {title}
-      </h2>
-      <Diagram />
-      <p className="mt-3 text-xs text-bp-muted">{caption}</p>
-    </div>
   );
 }

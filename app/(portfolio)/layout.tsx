@@ -7,13 +7,15 @@ import Topbar from "@/components/site/topbar";
 
 const plexSans = IBM_Plex_Sans({
   // Variable font (wght 100–700): no weight list needed.
-  subsets: ["latin", "latin-ext"],
+  // Only latin is preloaded; latin-ext (Turkish İ ş ğ) still loads on demand via unicode-range.
+  subsets: ["latin"],
   variable: "--font-plex-sans",
   display: "swap",
 });
 
 const plexMono = IBM_Plex_Mono({
-  subsets: ["latin", "latin-ext"],
+  // Only latin is preloaded; latin-ext (Turkish İ ş ğ) still loads on demand via unicode-range.
+  subsets: ["latin"],
   weight: ["400", "500"],
   variable: "--font-plex-mono",
   display: "swap",

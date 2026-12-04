@@ -14,7 +14,8 @@ import { PhoneStage, Pointer, ScaledStage, Typed, useTimeline } from "./stage";
  * the weekly plan, and the ⌘K command palette.
  */
 
-const inter = Inter({ subsets: ["latin", "latin-ext"], display: "swap" });
+// Only used inside a demo further down the page, so no preload.
+const inter = Inter({ subsets: ["latin"], display: "swap", preload: false });
 
 // Tailwind palette the app uses.
 const G = { 50: "#f9fafb", 100: "#f3f4f6", 200: "#e5e7eb", 300: "#d1d5db", 400: "#9ca3af", 500: "#6b7280", 700: "#374151", 900: "#111827" };

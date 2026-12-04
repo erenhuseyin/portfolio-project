@@ -4,8 +4,6 @@ export type Localized = Record<Lang, string>;
 
 /** Interactive demos shown next to an experience entry or one of its projects. */
 export type Demo = "pos" | "transfer" | "crm";
-/** Architecture diagrams opened from a small "view architecture" link. */
-export type Arch = "microservices" | "crm";
 
 /** A project inside a role: rendered as a step of a small sub-timeline, bullets always visible. */
 export type ExperienceProject = {
@@ -13,7 +11,6 @@ export type ExperienceProject = {
   name: Localized;
   bullets: Localized[];
   demo?: Demo;
-  arch?: Arch;
 };
 
 export type Experience = {
@@ -26,10 +23,9 @@ export type Experience = {
   org: Localized;
   /** One or two sentences. */
   description: Localized;
-  /** For roles without sub-projects: bullets, demo and diagram sit on the entry itself. */
+  /** For roles without sub-projects: bullets and demo sit on the entry itself. */
   bullets?: Localized[];
   demo?: Demo;
-  arch?: Arch;
   projects?: ExperienceProject[];
   tech?: string[];
 };
@@ -38,7 +34,7 @@ export type Experience = {
 export type Skill = string | Localized;
 
 export type SkillGroup = {
-  id: "java" | "domain" | "front" | "design" | "ai" | "tools";
+  id: "java" | "front" | "design" | "ai" | "tools";
   label: Localized;
   items: Skill[];
 };
@@ -70,19 +66,6 @@ export const skillGroups: SkillGroup[] = [
     ],
   },
   {
-    id: "domain",
-    label: { tr: "Alan bilgisi", en: "Domain" },
-    items: [
-      { tr: "Sanal POS", en: "Virtual POS" },
-      { tr: "Ödeme akışları (ödeme linki, ortak ödeme sayfası, taksit)", en: "Payment flows (payment links, common payment page, installments)" },
-      "3D Secure",
-      { tr: "Provider/POS yönetimi", en: "Provider/POS management" },
-      "BKM (İKS)",
-      "EFT",
-      { tr: "Ön ödemeli kart mutabakatı", en: "Prepaid card reconciliation" },
-    ],
-  },
-  {
     id: "front",
     label: { tr: "Frontend", en: "Frontend" },
     items: ["React", "Next.js", "Astro", "Vite", "React Native", "TypeScript", "Node.js", "Express.js", "BFF", "Tailwind CSS", "Socket.IO"],
@@ -100,7 +83,7 @@ export const skillGroups: SkillGroup[] = [
     id: "ai",
     label: { tr: "AI", en: "AI" },
     items: [
-      "Agentic coding (Claude Code)",
+      "Agentic coding",
       "AI orchestration",
       "LLM API integration",
       "Prompt engineering",
@@ -124,6 +107,22 @@ export const education = {
   school: { tr: "Trakya Üniversitesi", en: "Trakya University" },
   period: "2018–2022",
 };
+
+/** Volunteer work, shown under the education line in the hero. */
+export const volunteering = [
+  {
+    id: "camp",
+    role: { tr: "Gönüllü Kamp Lideri", en: "Volunteer Camp Leader" },
+    org: { tr: "Gençlik ve Spor Bakanlığı", en: "Ministry of Youth and Sports" },
+    period: null as string | null,
+  },
+  {
+    id: "teacher",
+    role: { tr: "Gönüllü Yazılım Eğitmeni", en: "Volunteer Software Instructor" },
+    org: null as Localized | null,
+    period: "2023–2024" as string | null,
+  },
+];
 
 /** Newest first. Wording comes from the CV (~/Desktop/resume), condensed for the page. */
 export const experiences: Experience[] = [
@@ -163,12 +162,19 @@ export const experiences: Experience[] = [
             tr: "Üye işyeri başvuru ekranları ve backoffice başvuru havuzu: belge kontrolü, onay-red süreçleri",
             en: "Merchant application screens and the backoffice application pool: document checks and approve/reject flows",
           },
+          {
+            tr: "Satış işlemleri sorgulama ekranı ve bu ekrandan başlatılan iptal ve iade akışları",
+            en: "A sales transaction search screen, with cancel and refund flows started from it",
+          },
+          {
+            tr: "Başarılı, başarısız, iptal ve iade işlemleri özetleyen dashboard; hakediş/alacaklarım ekranları ve POS link oluşturma/güncelleme",
+            en: "A dashboard summarizing successful, failed, cancelled and refunded transactions; settlement/receivables screens and POS link creation and editing",
+          },
         ],
       },
       {
         id: "transfer",
         demo: "transfer",
-        arch: "microservices",
         name: { tr: "Dijital Para Transferi · 35+ mikroservis", en: "Digital Money Transfer · 35+ microservices" },
         bullets: [
           {
@@ -222,7 +228,6 @@ export const experiences: Experience[] = [
       { tr: "Kod yönetimi GitLab üzerinden", en: "Code managed on GitLab" },
     ],
     demo: "crm",
-    arch: "crm",
     tech: ["Java", "Spring Boot", "PostgreSQL", "Microservices", "API Gateway", "Eureka Discovery", "Feign Client", "GitLab"],
   },
   {

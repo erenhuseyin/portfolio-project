@@ -20,12 +20,6 @@ export const dict = {
     experience: {
       heading: "Deneyimler",
       present: "Şimdi",
-      close: "Kapat",
-      arch: "Mimariyi gör",
-      archTitle: "Bir isteğin mikroservislerdeki yolculuğu",
-      archCaption: "Temsili: her istek gateway'den girip farklı servislerden geçer.",
-      crmArchTitle: "CRM servisleri birbiriyle nasıl konuşuyor",
-      crmArchCaption: "Temsili: servisler Eureka'ya kaydolur, istekler gateway'den girer, servisler birbirini Feign ile çağırır.",
     },
     projects: {
       heading: "Projeler",
@@ -100,12 +94,6 @@ export const dict = {
     experience: {
       heading: "Experience",
       present: "Present",
-      close: "Close",
-      arch: "View architecture",
-      archTitle: "A request's journey through the microservices",
-      archCaption: "Illustrative: each request enters through the gateway and hops across services.",
-      crmArchTitle: "How the CRM services talk to each other",
-      crmArchCaption: "Illustrative: services register with Eureka, requests enter through the gateway, and services call each other with Feign.",
     },
     projects: {
       heading: "Projects",

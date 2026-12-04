@@ -3,11 +3,41 @@
 import { motion, useReducedMotion } from "framer-motion";
 import { useRef, useState } from "react";
 import { FiCheck, FiSend } from "react-icons/fi";
-import { sendContact, type ContactResult } from "@/lib/site/contact-action";
+import emailjs, { EmailJSResponseStatus } from "@emailjs/browser";
 import SectionHeading from "./section-heading";
 import { useSite } from "./site-provider";
 
-type Status = "idle" | "sending" | "sent" | Extract<ContactResult, { ok: false }>["error"];
+type Status = "idle" | "sending" | "sent" | "invalid" | "rate" | "server";
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+/**
+ * Sends through EmailJS (same service/template as the old site). The template
+ * reads `senderEmail` and `message`, so the name goes at the top of the message;
+ * `name` and `reply_to` are passed too in case the template uses them.
+ */
+async function send(data: FormData): Promise<Status> {
+  // Honeypot: real visitors never see or fill this field.
+  if (String(data.get("company") ?? "").trim()) return "sent";
+
+  const name = String(data.get("name") ?? "").trim();
+  const email = String(data.get("email") ?? "").trim();
+  const message = String(data.get("message") ?? "").trim();
+  if (name.length < 2 || !EMAIL_RE.test(email) || message.length < 10) return "invalid";
+
+  try {
+    await emailjs.send(
+      process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID!,
+      process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID!,
+      { senderEmail: email, reply_to: email, name, message: `${name} <${email}>\n\n${message}` },
+      // At most one message per 30 s from this browser.
+      { publicKey: process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY!, limitRate: { id: "contact", throttle: 30_000 } },
+    );
+    return "sent";
+  } catch (err) {
+    return err instanceof EmailJSResponseStatus && err.status === 429 ? "rate" : "server";
+  }
+}
 
 export default function Contact() {
   const { t } = useSite();
@@ -20,13 +50,9 @@ export default function Contact() {
     e.preventDefault();
     if (status === "sending") return;
     setStatus("sending");
-    try {
-      const res = await sendContact(new FormData(e.currentTarget));
-      setStatus(res.ok ? "sent" : res.error);
-      if (res.ok) form.current?.reset();
-    } catch {
-      setStatus("server");
-    }
+    const next = await send(new FormData(e.currentTarget));
+    setStatus(next);
+    if (next === "sent") form.current?.reset();
   };
 
   const row = "grid grid-cols-[4.5rem_minmax(0,1fr)] items-center gap-3 border-b border-bp-line px-4 sm:grid-cols-[5.5rem_minmax(0,1fr)]";

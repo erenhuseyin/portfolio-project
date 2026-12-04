@@ -7,7 +7,6 @@ import { useSite } from "./site-provider";
 // Literal class names so Tailwind can see them.
 const tone: Record<SkillGroup["id"], { label: string; chip: string }> = {
   java: { label: "text-bp-java", chip: "border-bp-java/40 bg-bp-java/10" },
-  domain: { label: "text-bp-fg", chip: "border-bp-fg/30 bg-bp-fg/[0.06]" },
   front: { label: "text-bp-front", chip: "border-bp-front/40 bg-bp-front/10" },
   design: { label: "text-bp-design", chip: "border-bp-design/40 bg-bp-design/10" },
   ai: { label: "text-bp-ai", chip: "border-bp-ai/40 bg-bp-ai/10" },
