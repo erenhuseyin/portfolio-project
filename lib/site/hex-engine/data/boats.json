@@ -1,0 +1,4 @@
+{
+  "raft": { "attack": 1, "defense": 1, "movement": 2, "range": 1 },
+  "galley": { "attack": 2, "defense": 2, "movement": 3, "range": 2 }
+}

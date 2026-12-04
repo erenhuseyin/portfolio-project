@@ -1,0 +1,34 @@
+{
+  "hunting": { "branch": "economy", "tier": 1, "baseCost": 5, "requires": [] },
+  "pottery": { "branch": "economy", "tier": 1, "baseCost": 5, "requires": [] },
+  "forestry": { "branch": "economy", "tier": 1, "baseCost": 5, "requires": [] },
+  "irrigation": { "branch": "economy", "tier": 2, "baseCost": 18, "requires": ["pottery"], "bonus": { "farmFood": 1 } },
+  "masonry": { "branch": "economy", "tier": 2, "baseCost": 15, "requires": ["forestry"] },
+  "trade": { "branch": "economy", "tier": 3, "baseCost": 25, "requires": ["irrigation"], "bonus": { "marketRate": 0.1 } },
+  "mining": { "branch": "economy", "tier": 3, "baseCost": 22, "requires": ["masonry"] },
+  "banking": { "branch": "economy", "tier": 4, "baseCost": 35, "requires": ["trade", "mining"], "bonus": { "cityGold": 1 } },
+
+  "archery": { "branch": "military", "tier": 1, "baseCost": 5, "requires": [] },
+  "riding": { "branch": "military", "tier": 1, "baseCost": 5, "requires": [] },
+  "bronzeWorking": { "branch": "military", "tier": 1, "baseCost": 5, "requires": [] },
+  "smithing": { "branch": "military", "tier": 2, "baseCost": 20, "requires": ["riding", "bronzeWorking"] },
+  "walls": { "branch": "military", "tier": 3, "baseCost": 20, "requires": ["masonry"] },
+  "tactics": { "branch": "military", "tier": 3, "baseCost": 25, "requires": ["bronzeWorking"], "bonus": { "heal": 1 } },
+  "mathematics": { "branch": "military", "tier": 3, "baseCost": 25, "requires": ["archery", "masonry"] },
+  "leadership": { "branch": "military", "tier": 4, "baseCost": 32, "requires": ["tactics"], "bonus": { "veteranKills": -1 } },
+
+  "fishing": { "branch": "naval", "tier": 1, "baseCost": 5, "requires": [] },
+  "sailing": { "branch": "naval", "tier": 1, "baseCost": 5, "requires": [] },
+  "navigation": { "branch": "naval", "tier": 2, "baseCost": 18, "requires": ["sailing"] },
+  "shipbuilding": { "branch": "naval", "tier": 2, "baseCost": 18, "requires": ["fishing", "sailing"] },
+  "cartography": { "branch": "naval", "tier": 3, "baseCost": 22, "requires": ["navigation"], "bonus": { "vision": 1 } },
+  "deepSeaFishing": { "branch": "naval", "tier": 3, "baseCost": 22, "requires": ["shipbuilding"], "bonus": { "fisheryFood": 1 } },
+
+  "writing": { "branch": "administration", "tier": 1, "baseCost": 5, "requires": [] },
+  "exploration": { "branch": "administration", "tier": 1, "baseCost": 5, "requires": [] },
+  "mysticism": { "branch": "administration", "tier": 2, "baseCost": 18, "requires": ["writing"] },
+  "lawCode": { "branch": "administration", "tier": 2, "baseCost": 20, "requires": ["writing"], "bonus": { "workers": 1 } },
+  "guilds": { "branch": "administration", "tier": 3, "baseCost": 22, "requires": ["lawCode"], "bonus": { "cityLabor": 1 } },
+  "bureaucracy": { "branch": "administration", "tier": 3, "baseCost": 25, "requires": ["lawCode"], "bonus": { "storage": 3 } },
+  "philosophy": { "branch": "administration", "tier": 3, "baseCost": 28, "requires": ["mysticism", "lawCode"], "bonus": { "techDiscount": 1 } }
+}

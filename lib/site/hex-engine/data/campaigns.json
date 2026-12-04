@@ -1,0 +1,124 @@
+{
+  "anatolia": {
+    "map": "anatolia",
+    "civs": ["osman", "karaman", "candar", "dulkadir", "ramazan", "byzantium", "trebizond", "eretna", "aydin", "karakoyunlu"],
+    "events": [
+      { "id": "mongols", "turn": 25, "near": ["Erzurum", "Diyarbakır", "Mardin", "Urfa"], "units": ["rider", "rider", "rider", "archer"], "turns": 15 },
+      { "id": "timur", "turn": 50, "near": ["Erzurum", "Erzincan", "Malatya"], "units": ["knight", "rider", "rider", "rider", "archer", "archer"], "veteran": true, "turns": 20 }
+    ],
+    "objectives": {
+      "osman": [
+        { "id": "constantinople", "kind": "capture", "cities": ["İstanbul", "Edirne"], "main": true },
+        { "id": "karesi", "kind": "capture", "cities": ["Balıkesir"], "by": 25, "gold": 30 }
+      ],
+      "karaman": [
+        { "id": "rumHeir", "kind": "capture", "cities": ["Kayseri", "Niğde", "Antalya"], "main": true },
+        { "id": "alaiye", "kind": "capture", "cities": ["Alaiye"], "by": 30, "gold": 30 }
+      ],
+      "candar": [
+        { "id": "pontus", "kind": "capture", "cities": ["Ankara", "Amasya", "Samsun"], "main": true },
+        { "id": "sinop", "kind": "hold", "cities": ["Sinop"], "by": 40, "gold": 30 }
+      ],
+      "dulkadir": [
+        { "id": "uplands", "kind": "capture", "cities": ["Malatya", "Kayseri", "Urfa"], "main": true },
+        { "id": "growth", "kind": "cities", "count": 3, "by": 30, "gold": 30 }
+      ],
+      "ramazan": [
+        { "id": "coast", "kind": "capture", "cities": ["Alaiye", "Antalya", "Niğde"], "main": true },
+        { "id": "adana", "kind": "hold", "cities": ["Adana"], "by": 40, "gold": 30 }
+      ],
+      "byzantium": [
+        { "id": "bithynia", "kind": "capture", "cities": ["Bursa", "Söğüt"], "main": true },
+        { "id": "city", "kind": "hold", "cities": ["İstanbul"], "by": 60, "gold": 40 }
+      ],
+      "trebizond": [
+        { "id": "endure", "kind": "hold", "cities": ["Trabzon"], "by": 80, "main": true },
+        { "id": "samsun", "kind": "capture", "cities": ["Samsun"], "by": 40, "gold": 30 }
+      ],
+      "eretna": [
+        { "id": "realm", "kind": "cities", "count": 10, "main": true },
+        { "id": "kayseri", "kind": "hold", "cities": ["Kayseri"], "by": 40, "gold": 30 }
+      ],
+      "aydin": [
+        { "id": "west", "kind": "capture", "cities": ["Denizli", "Muğla", "Balıkesir"], "main": true },
+        { "id": "smyrna", "kind": "hold", "cities": ["İzmir"], "by": 40, "gold": 30 }
+      ],
+      "karakoyunlu": [
+        { "id": "east", "kind": "capture", "cities": ["Diyarbakır", "Mardin", "Malatya", "Sivas"], "main": true },
+        { "id": "growth", "kind": "cities", "count": 5, "by": 30, "gold": 30 }
+      ]
+    }
+  },
+  "bronze": {
+    "map": "bronze",
+    "civs": ["hittite", "egypt", "assyria", "babylon", "mycenae"],
+    "events": [
+      { "id": "seaPeoples", "turn": 30, "near": ["Ugarit", "Alaşiya", "Milavanda", "Tarsa", "Biblos"], "units": ["spear", "spear", "spear", "archer", "rider"], "veteran": true, "turns": 15 },
+      { "id": "seaPeoples2", "turn": 42, "near": ["Per-Ramses", "Sais", "Gazze", "Megiddo"], "units": ["spear", "spear", "spear", "archer", "archer", "rider"], "veteran": true, "turns": 15 }
+    ],
+    "objectives": {
+      "hittite": [
+        { "id": "syria", "kind": "capture", "cities": ["Ugarit", "Kadeş", "Dimaşk"], "main": true },
+        { "id": "hattusa", "kind": "hold", "cities": ["Hattuşa"], "by": 60, "gold": 40 }
+      ],
+      "egypt": [
+        { "id": "levant", "kind": "capture", "cities": ["Kadeş", "Megiddo", "Ugarit"], "main": true },
+        { "id": "byblos", "kind": "capture", "cities": ["Biblos"], "by": 30, "gold": 30 }
+      ],
+      "assyria": [
+        { "id": "south", "kind": "capture", "cities": ["Babil", "Karkamış"], "main": true },
+        { "id": "mari", "kind": "capture", "cities": ["Mari"], "by": 30, "gold": 30 }
+      ],
+      "babylon": [
+        { "id": "north", "kind": "capture", "cities": ["Assur", "Suza", "Mari"], "main": true },
+        { "id": "babylon", "kind": "hold", "cities": ["Babil"], "by": 60, "gold": 40 }
+      ],
+      "mycenae": [
+        { "id": "aegean", "kind": "capture", "cities": ["Truva", "Milavanda", "Alaşiya"], "main": true },
+        { "id": "growth", "kind": "cities", "count": 6, "by": 30, "gold": 30 }
+      ]
+    }
+  },
+  "roman": {
+    "map": "roman",
+    "civs": ["rome", "gaul", "germania", "iberia", "parthia", "ptolemy", "armenia", "thrace"],
+    "events": [
+      { "id": "pirates", "turn": 15, "near": ["Salamis", "Gortyn", "Pergamon", "Antiokheia"], "units": ["spear", "archer", "archer"], "turns": 12 },
+      { "id": "sarmatians", "turn": 30, "near": ["Tanais", "Pantikapaion", "Sarmizegetusa"], "units": ["rider", "rider", "rider", "archer", "archer"], "turns": 18 }
+    ],
+    "objectives": {
+      "rome": [
+        { "id": "gaul", "kind": "capture", "cities": ["Gergovia", "Lutetia", "İskenderiye"], "main": true },
+        { "id": "massalia", "kind": "capture", "cities": ["Massalia"], "by": 25, "gold": 30 }
+      ],
+      "gaul": [
+        { "id": "south", "kind": "capture", "cities": ["Massalia", "Mediolanum", "Roma"], "main": true },
+        { "id": "gergovia", "kind": "hold", "cities": ["Gergovia"], "by": 40, "gold": 30 }
+      ],
+      "germania": [
+        { "id": "rhine", "kind": "capture", "cities": ["Noreia", "Lutetia", "Mediolanum"], "main": true },
+        { "id": "growth", "kind": "cities", "count": 6, "by": 30, "gold": 30 }
+      ],
+      "iberia": [
+        { "id": "hispania", "kind": "capture", "cities": ["Gades", "Kartago Nova", "Olisipo", "Massalia"], "main": true },
+        { "id": "gades", "kind": "capture", "cities": ["Gades"], "by": 20, "gold": 30 }
+      ],
+      "parthia": [
+        { "id": "west", "kind": "capture", "cities": ["Antiokheia", "Tigranokerta", "Artaşat"], "main": true },
+        { "id": "ctesiphon", "kind": "hold", "cities": ["Ktesifon"], "by": 60, "gold": 40 }
+      ],
+      "ptolemy": [
+        { "id": "coele", "kind": "capture", "cities": ["Kudüs", "Petra", "Kirene", "Salamis"], "main": true },
+        { "id": "alexandria", "kind": "hold", "cities": ["İskenderiye"], "by": 60, "gold": 40 }
+      ],
+      "armenia": [
+        { "id": "kingOfKings", "kind": "capture", "cities": ["Antiokheia", "Fasis", "Sinope"], "main": true },
+        { "id": "artaxata", "kind": "hold", "cities": ["Artaşat"], "by": 40, "gold": 30 }
+      ],
+      "thrace": [
+        { "id": "greece", "kind": "capture", "cities": ["Tessalonike", "Atina", "Pergamon"], "main": true },
+        { "id": "growth", "kind": "cities", "count": 4, "by": 25, "gold": 30 }
+      ]
+    }
+  }
+}

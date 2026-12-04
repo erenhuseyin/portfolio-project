@@ -1,48 +1,52 @@
-import Header from '@/components/header'
-import '../globals.css'
-import { Inter } from 'next/font/google'
-import ActiveSectionContextProvider from "@/context/active-section-context";
-import { Toaster } from 'react-hot-toast';
-import Footer from '@/components/footer';
-import ThemeSwitch from '@/components/theme-switch';
-import ThemeContextProvider from '@/context/theme-context';
-import LanguageContextProvider from '@/context/language-context';
-import LanguageSwitch from '@/components/language-switch';
+import type { Metadata } from "next";
+import { IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
+import "../globals.css";
+import "./site.css";
+import SiteProvider from "@/components/site/site-provider";
+import Topbar from "@/components/site/topbar";
 
-const inter = Inter({ subsets: ['latin'] })
+const plexSans = IBM_Plex_Sans({
+  // Variable font (wght 100–700): no weight list needed.
+  subsets: ["latin", "latin-ext"],
+  variable: "--font-plex-sans",
+  display: "swap",
+});
 
-export const metadata = {
-  title: 'Huseyin Eren Cv',
-  description: 'FullStack Developer',
-}
+const plexMono = IBM_Plex_Mono({
+  subsets: ["latin", "latin-ext"],
+  weight: ["400", "500"],
+  variable: "--font-plex-mono",
+  display: "swap",
+});
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode
-}) {
+export const metadata: Metadata = {
+  title: "Hüseyin Eren · Software Developer",
+  description: "Software developer in payment systems and fintech, working across Java, frontend, design and AI.",
+};
+
+// Runs before paint: applies the saved theme (light unless the visitor chose dark) and language
+// (English unless the visitor chose Turkish; the browser language is ignored on purpose).
+const bootScript = `try{var d=document.documentElement;if(localStorage.getItem("site-theme")==="dark")d.classList.add("dark");if(localStorage.getItem("site-lang")==="tr")d.lang="tr"}catch(e){}`;
+
+export default function PortfolioLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className="!scroll-smooth">
-      <body
-        className={`${inter.className} bg-gray-50 text-gray-950 relative pt-28 sm:pt-36 dark:bg-gray-900 dark:text-gray-50 dark:text-opacity-90`}
-      >
-        <div className="bg-[#fbe2e3] absolute top-[-6rem] -z-10 right-[11rem] h-[31.25rem] w-[31.25rem] rounded-full blur-[10rem] sm:w-[68.75rem] dark:bg-[#946263]"></div>
-        <div className="bg-[#dbd7fb] absolute top-[-1rem] -z-10 left-[-35rem] h-[31.25rem] w-[50rem] rounded-full blur-[10rem] sm:w-[68.75rem] md:left-[-33rem] lg:left-[-28rem] xl:left-[-15rem] 2xl:left-[-5rem] dark:bg-[#676394]"></div>
-        
-        <LanguageContextProvider>
-          <ThemeContextProvider>
-            <ActiveSectionContextProvider>
-              <Header />
-              {children}
-              <Footer />
-
-              <Toaster position="top-right" />
-              <ThemeSwitch />
-              <LanguageSwitch />
-            </ActiveSectionContextProvider>
-          </ThemeContextProvider>
-        </LanguageContextProvider>
-    </body>
+    <html
+      lang="en"
+      className={`site ${plexSans.variable} ${plexMono.variable} scroll-smooth`}
+      suppressHydrationWarning
+    >
+      <head>
+        {/* Plain inline script on purpose: it must run before first paint to avoid a theme flash.
+            next/script "beforeInteractive" only queues it for Next's runtime, which is too late.
+            React logs a dev-only "script tag" warning for this; it is harmless. */}
+        <script dangerouslySetInnerHTML={{ __html: bootScript }} />
+      </head>
+      <body className="min-h-screen">
+        <SiteProvider>
+          <Topbar />
+          {children}
+        </SiteProvider>
+      </body>
     </html>
-  )
+  );
 }

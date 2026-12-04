@@ -1,0 +1,53 @@
+{
+  "aggressive": {
+    "extraUnits": 2,
+    "buildChance": 0.5,
+    "techWeight": {
+      "economy": 1,
+      "military": 1.5,
+      "naval": 1,
+      "administration": 0.8
+    },
+    "villageWeight": 0,
+    "rivalWeight": -1,
+    "trainBonus": {
+      "rider": 0.2,
+      "catapult": 0.3
+    },
+    "peace": -0.35
+  },
+  "builder": {
+    "extraUnits": 0,
+    "buildChance": 0.85,
+    "techWeight": {
+      "economy": 1.5,
+      "military": 0.9,
+      "naval": 1,
+      "administration": 1.2
+    },
+    "villageWeight": 0,
+    "rivalWeight": 2,
+    "trainBonus": {
+      "shield": 0.3,
+      "archer": 0.2
+    },
+    "peace": 0.3
+  },
+  "expansionist": {
+    "extraUnits": 0,
+    "buildChance": 0.65,
+    "techWeight": {
+      "economy": 1.1,
+      "military": 1,
+      "naval": 1.2,
+      "administration": 1.3
+    },
+    "villageWeight": -2,
+    "rivalWeight": 0.5,
+    "trainBonus": {
+      "rider": 0.3,
+      "scout": 0.3
+    },
+    "peace": 0.1
+  }
+}

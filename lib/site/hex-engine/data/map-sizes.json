@@ -1,0 +1,6 @@
+{
+  "small": { "cols": 12, "rows": 20, "maxOpponents": 3 },
+  "medium": { "cols": 16, "rows": 26, "maxOpponents": 5 },
+  "large": { "cols": 20, "rows": 32, "maxOpponents": 7 },
+  "huge": { "cols": 26, "rows": 40, "maxOpponents": 10 }
+}

@@ -1,0 +1,24 @@
+{
+  "maxPlayers": 10,
+  "maxCityLevel": 5,
+  "harvestCost": 2,
+  "startGold": 5,
+  "visionRange": 2,
+  "minCitySpacing": 3,
+  "minCapitalSpacing": 5,
+  "wideTerritoryLevel": 3,
+  "specialtyLevel": 3,
+  "veteranKills": 3,
+  "veteranHp": 5,
+  "ruinsPerPlayer": 2,
+  "techCostPerCity": 0.15,
+  "militiaHp": 6,
+  "siegeUnits": 2,
+  "diplomacy": {
+    "truceTurns": 10,
+    "trustTurns": 20,
+    "allianceAfter": 5,
+    "offerChance": 0.2,
+    "leaderShare": 1.5
+  }
+}

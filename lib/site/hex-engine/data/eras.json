@@ -1,0 +1,17 @@
+{
+  "bronze": {
+    "civs": ["hittite", "egypt", "assyria", "babylon", "mycenae"],
+    "campaign": "bronze",
+    "looks": { "rider": "chariot", "knight": "chariot", "catapult": "ram" }
+  },
+  "roman": {
+    "civs": ["rome", "gaul", "germania", "iberia", "parthia", "ptolemy", "armenia", "thrace"],
+    "campaign": "roman",
+    "looks": { "warElephant": "elephant" }
+  },
+  "beylik": {
+    "civs": ["osman", "karaman", "candar", "dulkadir", "ramazan", "byzantium", "trebizond", "eretna", "aydin", "karakoyunlu"],
+    "campaign": "anatolia",
+    "looks": {}
+  }
+}

@@ -1,0 +1,5 @@
+{
+  "easy": { "aiStartGold": 3, "aiIncomeFactor": 0.7, "aiIncomeBonus": 0, "peaceTurns": 6, "extraUnits": -1, "retreat": false, "aiCapitalLevel": 1 },
+  "normal": { "aiStartGold": 5, "aiIncomeFactor": 1, "aiIncomeBonus": 0, "peaceTurns": 0, "extraUnits": 0, "retreat": false, "aiCapitalLevel": 1 },
+  "hard": { "aiStartGold": 8, "aiIncomeFactor": 1, "aiIncomeBonus": 2, "peaceTurns": 0, "extraUnits": 2, "retreat": true, "aiCapitalLevel": 2 }
+}

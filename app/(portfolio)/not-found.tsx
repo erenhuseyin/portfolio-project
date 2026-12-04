@@ -1,24 +1,21 @@
+"use client";
+
 import Link from "next/link";
+import { useSite } from "@/components/site/site-provider";
 
 export default function NotFound() {
+  const { t } = useSite();
   return (
-    <div className="flex flex-col items-center justify-center min-h-[70vh] text-center px-4">
-      <p className="text-8xl font-bold text-gray-200 dark:text-white/10 select-none">
-        404
-      </p>
-      <h1 className="text-2xl font-semibold text-gray-800 dark:text-white -mt-4">
-        Sayfa Bulunamadı
-      </h1>
-      <p className="mt-3 text-gray-500 dark:text-white/50 max-w-sm">
-        Aradığınız sayfa mevcut değil veya taşınmış olabilir.
-      </p>
+    <main className="mx-auto flex min-h-[70vh] max-w-site flex-col items-center justify-center px-5 text-center">
+      <p className="select-none font-plex-mono text-7xl font-medium text-bp-line sm:text-8xl">404</p>
+      <h1 className="mt-2 text-2xl font-semibold text-bp-fg">{t.notFound.title}</h1>
+      <p className="mt-3 max-w-sm text-bp-muted">{t.notFound.body}</p>
       <Link
         href="/"
-        className="mt-8 bg-gray-900 text-white px-6 py-3 rounded-full text-sm font-medium
-        hover:scale-105 hover:bg-gray-950 active:scale-100 transition dark:bg-white/10 dark:hover:bg-white/20"
+        className="mt-8 rounded-md border border-bp-line bg-bp-surface px-4 py-2 font-plex-mono text-xs text-bp-accent transition-colors hover:border-bp-accent"
       >
-        Ana Sayfaya Dön
+        ← {t.notFound.home}
       </Link>
-    </div>
+    </main>
   );
 }
