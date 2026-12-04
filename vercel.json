@@ -1,6 +1,9 @@
 {
   "buildCommand": "npm run build",
   "framework": "nextjs",
+  "regions": [
+    "fra1"
+  ],
   "env": {
     "CI": "false"
   }

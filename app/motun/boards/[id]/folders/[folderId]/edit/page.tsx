@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
-import type { Folder } from "@/lib/motun/types";
+import { getBoardFolders } from "@/lib/motun/queries";
+import { buildFolderOptions, folderSubtreeIds } from "@/lib/motun/folders";
 import { updateFolder, deleteFolder } from "@/app/motun/folders/actions";
 import DeleteButton from "@/components/motun/delete-button";
 
@@ -15,17 +15,13 @@ export default async function EditFolderPage({
   const { id, folderId } = await params;
   const { error } = await searchParams;
 
-  const supabase = await createClient();
-  const { data: folder } = await supabase
-    .from("folders")
-    .select("*")
-    .eq("id", folderId)
-    .eq("board_id", id)
-    .is("deleted_at", null)
-    .single();
+  const folders = await getBoardFolders(id);
+  const typedFolder = folders.find((f) => f.id === folderId);
+  if (!typedFolder) notFound();
 
-  if (!folder) notFound();
-  const typedFolder = folder as Folder;
+  // A folder can't move into itself or any of its own sub-folders.
+  const blocked = folderSubtreeIds(folders, folderId);
+  const parentOptions = buildFolderOptions(folders).filter((o) => !blocked.has(o.id));
 
   return (
     <div>
@@ -62,6 +58,24 @@ export default async function EditFolderPage({
             required
             className="w-full rounded-lg border border-gray-300 dark:border-white/10 bg-transparent px-3 py-2 text-sm outline-none focus:border-gray-500 dark:focus:border-white/30"
           />
+        </div>
+        <div>
+          <label className="block text-sm text-gray-600 dark:text-white/60 mb-1" htmlFor="parent_id">
+            Üst klasör
+          </label>
+          <select
+            id="parent_id"
+            name="parent_id"
+            defaultValue={typedFolder.parent_id ?? ""}
+            className="w-full rounded-lg border border-gray-300 dark:border-white/10 bg-transparent px-3 py-2 text-sm outline-none"
+          >
+            <option value="">Kök</option>
+            {parentOptions.map((o) => (
+              <option key={o.id} value={o.id}>
+                {o.label}
+              </option>
+            ))}
+          </select>
         </div>
         <button
           type="submit"

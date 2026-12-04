@@ -5,6 +5,7 @@ import EntryForm from "@/components/motun/entry-form";
 import TemplatePicker from "@/components/motun/template-picker";
 import { createEntry } from "@/app/motun/actions";
 import { toLinkableEntries } from "@/lib/motun/wiki-link-extension";
+import { getBoardFolders } from "@/lib/motun/queries";
 
 export default async function NewEntryPage({
   params,
@@ -18,7 +19,7 @@ export default async function NewEntryPage({
 
   const supabase = await createClient();
   const [{ data: folders }, { data: entries }, { data: templates }, templateResult] = await Promise.all([
-    supabase.from("folders").select("*").eq("board_id", id).is("deleted_at", null),
+    getBoardFolders(id).then((data) => ({ data })), // shared, cached per request
     supabase.from("entries").select("id, title, board_id, boards(title)").is("deleted_at", null),
     supabase.from("templates").select("id, name").eq("type", "entry").order("name"),
     template

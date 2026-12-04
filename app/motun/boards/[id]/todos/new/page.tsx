@@ -4,6 +4,7 @@ import { buildFolderOptions } from "@/lib/motun/folders";
 import TodoForm from "@/components/motun/todo-form";
 import TemplatePicker from "@/components/motun/template-picker";
 import { createTodo } from "@/app/motun/todos/actions";
+import { getBoardFolders } from "@/lib/motun/queries";
 
 export default async function NewTodoPage({
   params,
@@ -17,7 +18,7 @@ export default async function NewTodoPage({
 
   const supabase = await createClient();
   const [{ data: folders }, { data: templates }, templateResult] = await Promise.all([
-    supabase.from("folders").select("*").eq("board_id", id).is("deleted_at", null),
+    getBoardFolders(id).then((data) => ({ data })), // shared, cached per request
     supabase.from("templates").select("id, name").eq("type", "todo").order("name"),
     template
       ? supabase.from("templates").select("*").eq("id", template).eq("type", "todo").single()

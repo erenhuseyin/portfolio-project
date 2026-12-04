@@ -1,13 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import type { Folder } from "@/lib/motun/types";
 import { moveEntry } from "@/app/motun/actions";
 import { moveTodo } from "@/app/motun/todos/actions";
 import { reorderFolder, moveFolderToRoot } from "@/app/motun/folders/actions";
 import { ENTRY_DRAG_TYPE, FOLDER_DRAG_TYPE, TODO_DRAG_TYPE } from "@/lib/motun/dnd";
+import { runAction } from "@/lib/motun/optimistic";
 
 type FolderTreeNode = Folder & { children: FolderTreeNode[] };
 
@@ -31,7 +32,6 @@ function collectAncestors(folders: Folder[], folderId: string | null): Set<strin
 
 export default function FolderSidebar({ boardId, folders }: { boardId: string; folders: Folder[] }) {
   const pathname = usePathname();
-  const router = useRouter();
   const rootHref = `/motun/boards/${boardId}`;
   const currentFolderId = pathname.match(/\/folders\/([^/]+)/)?.[1] ?? null;
 
@@ -62,32 +62,31 @@ export default function FolderSidebar({ boardId, folders }: { boardId: string; f
     });
   }
 
-  async function handleDrop(e: React.DragEvent, targetFolderId: string | null) {
+  // The actions revalidate the board themselves, so no router.refresh() (that used to
+  // trigger a second full server render after every drop).
+  function handleDrop(e: React.DragEvent, targetFolderId: string | null) {
     e.preventDefault();
     setDragOverId(null);
 
     const entryId = e.dataTransfer.getData(ENTRY_DRAG_TYPE);
     if (entryId) {
-      await moveEntry(boardId, entryId, targetFolderId);
-      router.refresh();
+      runAction(() => moveEntry(boardId, entryId, targetFolderId));
       return;
     }
 
     const todoId = e.dataTransfer.getData(TODO_DRAG_TYPE);
     if (todoId) {
-      await moveTodo(boardId, todoId, targetFolderId);
-      router.refresh();
+      runAction(() => moveTodo(boardId, todoId, targetFolderId));
       return;
     }
 
     const draggedFolderId = e.dataTransfer.getData(FOLDER_DRAG_TYPE);
     if (draggedFolderId) {
-      if (targetFolderId) {
-        await reorderFolder(boardId, draggedFolderId, targetFolderId);
-      } else {
-        await moveFolderToRoot(boardId, draggedFolderId);
-      }
-      router.refresh();
+      runAction(() =>
+        targetFolderId
+          ? reorderFolder(boardId, draggedFolderId, targetFolderId)
+          : moveFolderToRoot(boardId, draggedFolderId)
+      );
     }
   }
 
@@ -151,7 +150,8 @@ export default function FolderSidebar({ boardId, folders }: { boardId: string; f
               <button
                 type="button"
                 onClick={() => setMobileOpen(false)}
-                className="text-gray-400 dark:text-white/30 hover:text-gray-700 dark:hover:text-white transition"
+                aria-label="Kapat"
+                className="-m-2 p-2 text-gray-400 dark:text-white/30 hover:text-gray-700 dark:hover:text-white transition"
               >
                 ✕
               </button>
@@ -221,14 +221,14 @@ function FolderRow({
           <button
             type="button"
             onClick={() => onToggle(node.id)}
-            className="w-5 h-6 shrink-0 flex items-center justify-center text-[10px] text-gray-400 dark:text-white/30 hover:text-gray-700 dark:hover:text-white transition"
+            className="w-8 h-9 md:w-5 md:h-6 shrink-0 flex items-center justify-center text-[10px] text-gray-400 dark:text-white/30 hover:text-gray-700 dark:hover:text-white transition"
           >
             {isOpen ? "▾" : "▸"}
           </button>
         ) : (
           <span className="w-5 shrink-0" />
         )}
-        <Link href={href} className="flex-1 min-w-0 flex items-center gap-1.5 py-1.5">
+        <Link href={href} className="flex-1 min-w-0 flex items-center gap-1.5 py-2.5 md:py-1.5">
           <span className="text-gray-400 dark:text-white/30 text-xs shrink-0">{marker}</span>
           <span className="truncate">{node.title}</span>
         </Link>

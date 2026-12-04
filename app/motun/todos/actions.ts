@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getErrorMessage, validateString } from "@/lib/utils";
 import { sanitizeContent } from "@/lib/motun/sanitize";
 import type { Priority, Recurrence } from "@/lib/motun/types";
+import type { ActionResult } from "@/lib/motun/action-result";
 
 type TodoInput = {
   board_id: string;
@@ -137,9 +138,15 @@ export async function deleteTodo(boardId: string, id: string, folderId: string |
   redirect(todoTarget(boardId, folderId));
 }
 
+/** Form-action variant (todo detail page). */
 export async function toggleTodoDone(boardId: string, id: string, done: boolean) {
+  await setTodoDone(boardId, id, done);
+}
+
+export async function setTodoDone(boardId: string, id: string, done: boolean): Promise<ActionResult> {
   const supabase = await createClient();
-  await supabase.from("todo_items").update({ done }).eq("id", id);
+  const { error } = await supabase.from("todo_items").update({ done }).eq("id", id);
+  if (error) return { error: getErrorMessage(error) };
 
   if (done) {
     const { data: todo } = await supabase
@@ -167,6 +174,7 @@ export async function toggleTodoDone(boardId: string, id: string, done: boolean)
   }
 
   revalidatePath(`/motun/boards/${boardId}`, "layout");
+  return {};
 }
 
 export async function quickAddTodo(boardId: string, folderId: string | null, formData: FormData) {
@@ -205,10 +213,12 @@ export async function addSubtask(boardId: string, parentId: string, formData: Fo
   revalidatePath(`/motun/boards/${boardId}`, "layout");
 }
 
-export async function moveTodo(boardId: string, id: string, folderId: string | null) {
+export async function moveTodo(boardId: string, id: string, folderId: string | null): Promise<ActionResult> {
   const supabase = await createClient();
-  await supabase.from("todo_items").update({ folder_id: folderId }).eq("id", id);
+  const { error } = await supabase.from("todo_items").update({ folder_id: folderId }).eq("id", id);
+  if (error) return { error: getErrorMessage(error) };
   // Alt görevler ebeveyniyle aynı klasörde durmalı.
   await supabase.from("todo_items").update({ folder_id: folderId }).eq("parent_id", id);
   revalidatePath(`/motun/boards/${boardId}`, "layout");
+  return {};
 }

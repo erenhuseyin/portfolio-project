@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { quickCapture } from "@/app/motun/actions";
+import { runAction } from "@/lib/motun/optimistic";
 
 export default function QuickCapture({ boards }: { boards: { id: string; title: string }[] }) {
   const formRef = useRef<HTMLFormElement>(null);
@@ -13,9 +14,12 @@ export default function QuickCapture({ boards }: { boards: { id: string; title: 
   return (
     <form
       ref={formRef}
-      action={async (formData) => {
-        await quickCapture(formData);
-        formRef.current?.reset();
+      // onSubmit rather than action: React 19 resets action forms even when the save
+      // failed, which would throw away what was typed.
+      onSubmit={async (e) => {
+        e.preventDefault();
+        const formData = new FormData(e.currentTarget);
+        if (await runAction(() => quickCapture(formData))) formRef.current?.reset();
       }}
       className="flex flex-wrap items-center gap-2 rounded-xl border border-gray-200 dark:border-white/10 p-2"
     >
@@ -43,7 +47,7 @@ export default function QuickCapture({ boards }: { boards: { id: string; title: 
         required
         maxLength={200}
         placeholder={type === "entry" ? "Hızlı not başlığı, Enter'a bas..." : "Hızlı görev, Enter'a bas..."}
-        className="flex-1 min-w-[12rem] rounded-lg border border-gray-300 dark:border-white/10 bg-transparent px-3 py-2 text-sm outline-none focus:border-gray-500 dark:focus:border-white/30"
+        className="flex-1 min-w-0 basis-full sm:basis-auto sm:min-w-[12rem] rounded-lg border border-gray-300 dark:border-white/10 bg-transparent px-3 py-2 text-sm outline-none focus:border-gray-500 dark:focus:border-white/30"
       />
 
       <select

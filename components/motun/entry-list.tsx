@@ -1,9 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
-import type { Entry } from "@/lib/motun/types";
-import EntryCard from "@/components/motun/entry-card";
+import EntryCard, { type EntrySummary } from "@/components/motun/entry-card";
 import { bulkMoveEntries, bulkDeleteEntries, bulkTagEntries } from "@/app/motun/actions";
 
 export default function EntryList({
@@ -12,10 +10,9 @@ export default function EntryList({
   folderOptions,
 }: {
   boardId: string;
-  entries: Entry[];
+  entries: EntrySummary[];
   folderOptions: { id: string; label: string }[];
 }) {
-  const router = useRouter();
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [moveTarget, setMoveTarget] = useState("");
   const [tagInput, setTagInput] = useState("");
@@ -50,7 +47,6 @@ export default function EntryList({
       return;
     }
     clearSelection();
-    router.refresh();
   }
 
   async function handleDelete() {
@@ -62,7 +58,6 @@ export default function EntryList({
       return;
     }
     clearSelection();
-    router.refresh();
   }
 
   async function handleTag() {
@@ -75,13 +70,12 @@ export default function EntryList({
       return;
     }
     clearSelection();
-    router.refresh();
   }
 
   return (
     <div className="flex flex-col gap-3">
       {selected.size > 0 && (
-        <div className="flex flex-wrap items-center gap-2 rounded-lg border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-white/5 px-3 py-2 text-sm">
+        <div className="fixed inset-x-2 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-30 shadow-lg md:static md:shadow-none flex flex-wrap items-center gap-2 rounded-lg border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-gray-800 md:dark:bg-white/5 px-3 py-2 text-sm">
           <span className="text-gray-600 dark:text-white/60">{selected.size} seçili</span>
 
           <select
@@ -170,7 +164,8 @@ export default function EntryList({
             type="checkbox"
             checked={selected.has(entry.id)}
             onChange={() => toggle(entry.id)}
-            className="mt-4 rounded"
+            aria-label={`${entry.title} seç`}
+            className="mt-4 h-5 w-5 md:h-4 md:w-4 rounded shrink-0"
           />
           <div className="flex-1 min-w-0">
             <EntryCard entry={entry} boardId={boardId} />

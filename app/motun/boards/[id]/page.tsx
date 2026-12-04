@@ -20,7 +20,7 @@ export default async function BoardDetailPage({
 
   return (
     <div>
-      <div className="flex items-start justify-between gap-4 mb-4">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4 mb-4">
         <div>
           <div className="flex items-center gap-2">
             <Link href="/motun" className="text-sm text-gray-400 dark:text-white/30 hover:text-gray-700 dark:hover:text-white transition">
@@ -32,7 +32,7 @@ export default async function BoardDetailPage({
             <p className="text-sm text-gray-500 dark:text-white/40 mt-1">{board.description}</p>
           )}
         </div>
-        <div className="flex items-center gap-3 shrink-0 flex-wrap justify-end">
+        <div className="flex items-center gap-2 sm:gap-3 sm:shrink-0 flex-wrap sm:justify-end">
           <Link
             href={`/motun/boards/${id}/edit`}
             className="text-sm text-gray-400 dark:text-white/30 hover:text-gray-700 dark:hover:text-white transition"
@@ -41,19 +41,19 @@ export default async function BoardDetailPage({
           </Link>
           <Link
             href={`/motun/boards/${id}/folders/new`}
-            className="text-sm rounded-full border border-gray-300 dark:border-white/10 px-4 py-1.5 text-gray-500 dark:text-white/50 hover:text-gray-800 dark:hover:text-white transition"
+            className="text-sm rounded-full border border-gray-300 dark:border-white/10 px-4 py-2 sm:py-1.5 text-gray-500 dark:text-white/50 hover:text-gray-800 dark:hover:text-white transition"
           >
             + Klasör
           </Link>
           <Link
             href={`/motun/boards/${id}/entries/new`}
-            className="text-sm rounded-full border border-gray-300 dark:border-white/10 px-4 py-1.5 text-gray-500 dark:text-white/50 hover:text-gray-800 dark:hover:text-white transition"
+            className="text-sm rounded-full border border-gray-300 dark:border-white/10 px-4 py-2 sm:py-1.5 text-gray-500 dark:text-white/50 hover:text-gray-800 dark:hover:text-white transition"
           >
             + Yeni not
           </Link>
           <Link
             href={`/motun/boards/${id}/todos/new`}
-            className="text-sm rounded-full bg-gray-900 dark:bg-white/10 text-white px-4 py-1.5 hover:bg-gray-950 dark:hover:bg-white/20 transition"
+            className="text-sm rounded-full bg-gray-900 dark:bg-white/10 text-white px-4 py-2 sm:py-1.5 hover:bg-gray-950 dark:hover:bg-white/20 transition"
           >
             + Detaylı görev
           </Link>

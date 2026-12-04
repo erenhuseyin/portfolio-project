@@ -2,10 +2,11 @@
 
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
-import { validateString } from "@/lib/utils";
+import { getErrorMessage, validateString } from "@/lib/utils";
 import { sanitizeContent } from "@/lib/motun/sanitize";
 import { addDays } from "@/lib/motun/date";
 import type { PlanPeriodType } from "@/lib/motun/types";
+import type { ActionResult } from "@/lib/motun/action-result";
 
 function revalidate() {
   revalidatePath("/motun/plans");
@@ -56,22 +57,31 @@ export async function addPlanItem(
   periodStart: string | null,
   dayOffset: number | null,
   formData: FormData,
-) {
+): Promise<ActionResult> {
   const body = String(formData.get("body") ?? "").trim();
-  if (!validateString(body, 500)) return;
+  if (!validateString(body, 500)) return { error: "Madde boş olamaz (en fazla 500 karakter)." };
 
   const supabase = await createClient();
-  const planId = await ensurePlan(supabase, periodType, periodStart || null);
-  const position = await nextPosition(supabase, planId, dayOffset);
-
-  await supabase.from("plan_items").insert({ plan_id: planId, body, day_offset: dayOffset, position });
+  try {
+    const planId = await ensurePlan(supabase, periodType, periodStart || null);
+    const position = await nextPosition(supabase, planId, dayOffset);
+    const { error } = await supabase
+      .from("plan_items")
+      .insert({ plan_id: planId, body, day_offset: dayOffset, position });
+    if (error) return { error: getErrorMessage(error) };
+  } catch (e) {
+    return { error: getErrorMessage(e) };
+  }
   revalidate();
+  return {};
 }
 
-export async function togglePlanItemDone(itemId: string, done: boolean) {
+export async function togglePlanItemDone(itemId: string, done: boolean): Promise<ActionResult> {
   const supabase = await createClient();
-  await supabase.from("plan_items").update({ done }).eq("id", itemId);
+  const { error } = await supabase.from("plan_items").update({ done }).eq("id", itemId);
+  if (error) return { error: getErrorMessage(error) };
   revalidate();
+  return {};
 }
 
 export async function updatePlanItem(itemId: string, formData: FormData) {
@@ -89,16 +99,25 @@ export async function updatePlanItem(itemId: string, formData: FormData) {
   revalidate();
 }
 
-export async function deletePlanItem(itemId: string) {
+export async function deletePlanItem(itemId: string): Promise<ActionResult> {
   const supabase = await createClient();
-  await supabase.from("plan_items").update({ deleted_at: new Date().toISOString() }).eq("id", itemId);
+  const { error } = await supabase
+    .from("plan_items")
+    .update({ deleted_at: new Date().toISOString() })
+    .eq("id", itemId);
+  if (error) return { error: getErrorMessage(error) };
   revalidate();
+  return {};
 }
 
-export async function movePlanItem(itemId: string, dayOffset: number | null, beforeId: string | null) {
+export async function movePlanItem(
+  itemId: string,
+  dayOffset: number | null,
+  beforeId: string | null,
+): Promise<ActionResult> {
   const supabase = await createClient();
   const { data: item } = await supabase.from("plan_items").select("plan_id").eq("id", itemId).single();
-  if (!item) return;
+  if (!item) return { error: "Madde bulunamadı." };
 
   let q = supabase
     .from("plan_items")
@@ -113,10 +132,12 @@ export async function movePlanItem(itemId: string, dayOffset: number | null, bef
   const at = beforeId && ids.includes(beforeId) ? ids.indexOf(beforeId) : ids.length;
   ids.splice(at, 0, itemId);
 
-  await Promise.all(
+  const results = await Promise.all(
     ids.map((id, i) => supabase.from("plan_items").update({ position: i, day_offset: dayOffset }).eq("id", id)),
   );
+  const failed = results.find((r) => r.error);
   revalidate();
+  return failed?.error ? { error: getErrorMessage(failed.error) } : {};
 }
 
 export async function deletePlan(planId: string) {

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import type { CalendarEvent } from "@/lib/motun/types";
-import { EVENT_KIND_COLOR } from "@/lib/motun/types";
+import { EVENT_KIND_COLOR, EVENT_KIND_DOT } from "@/lib/motun/types";
 import {
   monthStart,
   addMonths,
@@ -111,14 +111,14 @@ export default async function CalendarPage({
         <div className="flex items-center gap-3">
           <Link
             href={`/motun/calendar?month=${prevMonth}`}
-            className="rounded-md border border-gray-300 dark:border-white/10 px-2 py-1 text-sm text-gray-500 dark:text-white/50 hover:text-gray-900 dark:hover:text-white transition"
+            className="rounded-md border border-gray-300 dark:border-white/10 px-3 py-1.5 text-sm text-gray-500 dark:text-white/50 hover:text-gray-900 dark:hover:text-white transition"
           >
             ‹
           </Link>
           <span className="text-sm font-medium text-gray-700 dark:text-white/70">{formatMonthTR(monthStartStr)}</span>
           <Link
             href={`/motun/calendar?month=${nextMonth}`}
-            className="rounded-md border border-gray-300 dark:border-white/10 px-2 py-1 text-sm text-gray-500 dark:text-white/50 hover:text-gray-900 dark:hover:text-white transition"
+            className="rounded-md border border-gray-300 dark:border-white/10 px-3 py-1.5 text-sm text-gray-500 dark:text-white/50 hover:text-gray-900 dark:hover:text-white transition"
           >
             ›
           </Link>
@@ -139,8 +139,9 @@ export default async function CalendarPage({
           return (
             <Link
               key={cell.date}
+              scroll={false}
               href={`/motun/calendar?month=${cell.inMonth ? monthKey : cell.date.slice(0, 7)}&day=${cell.date}`}
-              className={`flex min-h-[76px] flex-col gap-1 bg-white dark:bg-gray-900 p-1.5 transition hover:bg-gray-50 dark:hover:bg-white/5 ${
+              className={`flex min-h-[52px] sm:min-h-[76px] flex-col items-center sm:items-stretch gap-1 bg-white dark:bg-gray-900 p-1 sm:p-1.5 transition hover:bg-gray-50 dark:hover:bg-white/5 ${
                 cell.inMonth ? "" : "opacity-40"
               } ${isSelected ? "ring-1 ring-inset ring-gray-500 dark:ring-white/40" : ""}`}
             >
@@ -153,20 +154,30 @@ export default async function CalendarPage({
               >
                 {Number(cell.date.slice(8, 10))}
               </span>
+              {/* Phones: colored dots (titles are unreadable at this width); the selected day's
+                  list below the grid shows the details. sm+: titled chips as before. */}
+              {(cellEvents.length > 0 || overlay > 0) && (
+                <span className="flex flex-wrap justify-center gap-0.5 sm:hidden" aria-hidden>
+                  {cellEvents.slice(0, 3).map((ev) => (
+                    <span key={ev.id} className={`h-1.5 w-1.5 rounded-full ${EVENT_KIND_DOT[ev.kind]}`} />
+                  ))}
+                  {overlay > 0 && <span className="h-1.5 w-1.5 rounded-full bg-gray-400 dark:bg-white/40" />}
+                </span>
+              )}
               {cellEvents.slice(0, 3).map((ev) => (
                 <span
                   key={ev.id}
-                  className={`truncate rounded px-1 py-0.5 text-[10px] ${EVENT_KIND_COLOR[ev.kind]}`}
+                  className={`hidden sm:block truncate rounded px-1 py-0.5 text-[10px] ${EVENT_KIND_COLOR[ev.kind]}`}
                 >
                   {ev.recurring_yearly ? "🔁 " : ""}
                   {ev.title}
                 </span>
               ))}
               {cellEvents.length > 3 && (
-                <span className="text-[10px] text-gray-400 dark:text-white/30">+{cellEvents.length - 3}</span>
+                <span className="hidden sm:block text-[10px] text-gray-400 dark:text-white/30">+{cellEvents.length - 3}</span>
               )}
               {overlay > 0 && (
-                <span className="mt-auto text-[10px] text-gray-400 dark:text-white/30">• {overlay} görev/hedef</span>
+                <span className="hidden sm:block mt-auto text-[10px] text-gray-400 dark:text-white/30">• {overlay} görev/hedef</span>
               )}
             </Link>
           );

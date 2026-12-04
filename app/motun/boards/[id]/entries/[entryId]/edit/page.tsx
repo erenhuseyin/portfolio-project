@@ -7,6 +7,7 @@ import { updateEntry, deleteEntry } from "@/app/motun/actions";
 import EntryForm from "@/components/motun/entry-form";
 import DeleteButton from "@/components/motun/delete-button";
 import { toLinkableEntries } from "@/lib/motun/wiki-link-extension";
+import { getBoardFolders } from "@/lib/motun/queries";
 
 export default async function EditEntryPage({
   params,
@@ -31,7 +32,7 @@ export default async function EditEntryPage({
   const typedEntry = entry as Entry;
 
   const [{ data: folders }, { data: entries }] = await Promise.all([
-    supabase.from("folders").select("*").eq("board_id", id).is("deleted_at", null),
+    getBoardFolders(id).then((data) => ({ data })), // shared, cached per request
     supabase
       .from("entries")
       .select("id, title, board_id, boards(title)")

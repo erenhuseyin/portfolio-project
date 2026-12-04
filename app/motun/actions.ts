@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getErrorMessage, validateString } from "@/lib/utils";
 import { sanitizeContent } from "@/lib/motun/sanitize";
+import type { ActionResult } from "@/lib/motun/action-result";
 
 export async function login(formData: FormData) {
   const email = formData.get("email");
@@ -30,23 +31,24 @@ export async function logout() {
   redirect("/motun/login");
 }
 
-export async function quickCapture(formData: FormData) {
+export async function quickCapture(formData: FormData): Promise<ActionResult> {
   const title = String(formData.get("title") ?? "").trim();
   const boardId = String(formData.get("board_id") ?? "");
   const type = String(formData.get("type") ?? "entry") === "todo" ? "todo" : "entry";
 
-  if (!validateString(title, 200) || !boardId) return;
+  if (!validateString(title, 200) || !boardId) return { error: "Başlık gerekli (en fazla 200 karakter)." };
 
   const supabase = await createClient();
 
-  if (type === "todo") {
-    await supabase.from("todo_items").insert({ board_id: boardId, title });
-  } else {
-    await supabase.from("entries").insert({ board_id: boardId, title, content: "", tags: [] });
-  }
+  const { error } =
+    type === "todo"
+      ? await supabase.from("todo_items").insert({ board_id: boardId, title })
+      : await supabase.from("entries").insert({ board_id: boardId, title, content: "", tags: [] });
+  if (error) return { error: getErrorMessage(error) };
 
   revalidatePath("/motun");
   revalidatePath(`/motun/boards/${boardId}`, "layout");
+  return {};
 }
 
 type EntryInput = {
@@ -166,16 +168,20 @@ export async function restoreEntryVersion(boardId: string, entryId: string, vers
   redirect(`/motun/boards/${boardId}/entries/${entryId}`);
 }
 
-export async function togglePinned(boardId: string, id: string, pinned: boolean) {
+export async function togglePinned(boardId: string, id: string, pinned: boolean): Promise<ActionResult> {
   const supabase = await createClient();
-  await supabase.from("entries").update({ pinned }).eq("id", id);
+  const { error } = await supabase.from("entries").update({ pinned }).eq("id", id);
+  if (error) return { error: getErrorMessage(error) };
   revalidatePath(`/motun/boards/${boardId}`, "layout");
+  return {};
 }
 
-export async function moveEntry(boardId: string, id: string, folderId: string | null) {
+export async function moveEntry(boardId: string, id: string, folderId: string | null): Promise<ActionResult> {
   const supabase = await createClient();
-  await supabase.from("entries").update({ folder_id: folderId }).eq("id", id);
+  const { error } = await supabase.from("entries").update({ folder_id: folderId }).eq("id", id);
+  if (error) return { error: getErrorMessage(error) };
   revalidatePath(`/motun/boards/${boardId}`, "layout");
+  return {};
 }
 
 export async function bulkMoveEntries(

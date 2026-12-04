@@ -3,12 +3,17 @@
 import Link from "next/link";
 import type { Entry } from "@/lib/motun/types";
 import { togglePinned } from "@/app/motun/actions";
-import { stripToText } from "@/lib/motun/sanitize";
 import { ENTRY_DRAG_TYPE } from "@/lib/motun/dnd";
 import PinButton from "@/components/motun/pin-button";
 
-export default function EntryCard({ entry, boardId }: { entry: Entry; boardId: string }) {
-  const excerpt = stripToText(entry.content).slice(0, 140);
+/**
+ * What the board list sends to the client: the plain-text excerpt is computed on the
+ * server, so neither the full note HTML nor sanitize-html ends up in the browser.
+ */
+export type EntrySummary = Omit<Entry, "content"> & { excerpt: string };
+
+export default function EntryCard({ entry, boardId }: { entry: EntrySummary; boardId: string }) {
+  const { excerpt } = entry;
 
   return (
     <div
@@ -17,7 +22,7 @@ export default function EntryCard({ entry, boardId }: { entry: Entry; boardId: s
         e.dataTransfer.setData(ENTRY_DRAG_TYPE, entry.id);
         e.dataTransfer.effectAllowed = "move";
       }}
-      className="rounded-xl border border-gray-200 dark:border-white/10 p-4 hover:border-gray-300 dark:hover:border-white/20 transition cursor-grab active:cursor-grabbing"
+      className="rounded-xl border border-gray-200 dark:border-white/10 p-4 hover:border-gray-300 dark:hover:border-white/20 transition cursor-grab active:cursor-grabbing [@media(hover:none)]:cursor-auto"
     >
       <div className="flex items-start justify-between gap-3">
         <Link
