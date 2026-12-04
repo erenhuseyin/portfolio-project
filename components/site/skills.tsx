@@ -8,7 +8,6 @@ import { useSite } from "./site-provider";
 const tone: Record<SkillGroup["id"], { label: string; chip: string }> = {
   java: { label: "text-bp-java", chip: "border-bp-java/40 bg-bp-java/10" },
   front: { label: "text-bp-front", chip: "border-bp-front/40 bg-bp-front/10" },
-  design: { label: "text-bp-design", chip: "border-bp-design/40 bg-bp-design/10" },
   ai: { label: "text-bp-ai", chip: "border-bp-ai/40 bg-bp-ai/10" },
   tools: { label: "text-bp-muted", chip: "border-bp-line bg-bp-surface" },
 };

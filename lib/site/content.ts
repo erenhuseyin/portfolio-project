@@ -34,7 +34,7 @@ export type Experience = {
 export type Skill = string | Localized;
 
 export type SkillGroup = {
-  id: "java" | "front" | "design" | "ai" | "tools";
+  id: "java" | "front" | "ai" | "tools";
   label: Localized;
   items: Skill[];
 };
@@ -68,15 +68,21 @@ export const skillGroups: SkillGroup[] = [
   {
     id: "front",
     label: { tr: "Frontend", en: "Frontend" },
-    items: ["React", "Next.js", "Astro", "Vite", "React Native", "TypeScript", "Node.js", "Express.js", "BFF", "Tailwind CSS", "Socket.IO"],
-  },
-  {
-    id: "design",
-    label: { tr: "Tasarım", en: "Design" },
     items: [
+      "React",
+      "Next.js",
+      "Astro",
+      "Vite",
+      "React Native",
+      "TypeScript",
+      "Node.js",
+      "Express.js",
+      "BFF",
+      "Tailwind CSS",
+      "Framer Motion",
+      "Three.js",
+      "Socket.IO",
       { tr: "UI/UX tasarımı", en: "UI/UX design" },
-      { tr: "Tasarım sistemleri", en: "Design systems" },
-      { tr: "Animasyon / Motion", en: "Animation / Motion" },
     ],
   },
   {
@@ -84,7 +90,7 @@ export const skillGroups: SkillGroup[] = [
     label: { tr: "AI", en: "AI" },
     items: [
       "Agentic coding",
-      "AI orchestration",
+      "Agent orchestration",
       "LLM API integration",
       "Prompt engineering",
       "Context engineering",
