@@ -3,12 +3,14 @@ import type { Entry, Folder, TodoItem } from "@/lib/motun/types";
 import { buildFolderOptions } from "@/lib/motun/folders";
 import { localDateString } from "@/lib/motun/date";
 import { sanitizeIlikeQuery } from "@/lib/motun/search";
+import { stripToText } from "@/lib/motun/sanitize";
 import FolderCard from "@/components/motun/folder-card";
 import EntryList from "@/components/motun/entry-list";
 import TodoRow from "@/components/motun/todo-row";
 import QuickAddTodo from "@/components/motun/quick-add-todo";
 import MotunFilters from "@/components/motun/filters";
 import { quickAddTodo } from "@/app/motun/todos/actions";
+import { getBoardFolders } from "@/lib/motun/queries";
 
 function groupByDueDate(todos: TodoItem[]) {
   const today = localDateString();
@@ -51,19 +53,9 @@ export default async function BoardContents({
   const supabase = await createClient();
   const searching = Boolean(q || tag);
 
-  const foldersPromise = searching
-    ? Promise.resolve({ data: [] as Folder[] })
-    : folderId
-      ? supabase.from("folders").select("*").eq("parent_id", folderId).is("deleted_at", null).order("title")
-      : supabase
-          .from("folders")
-          .select("*")
-          .eq("board_id", boardId)
-          .is("parent_id", null)
-          .is("deleted_at", null)
-          .order("title");
-
-  const allFoldersPromise = supabase.from("folders").select("*").eq("board_id", boardId).is("deleted_at", null);
+  // Sub-folders are derived from the board's folder list, which the board layout already
+  // fetched (React cache), instead of two more folder queries per render.
+  const boardFoldersPromise = getBoardFolders(boardId);
 
   let entriesQuery = supabase
     .from("entries")
@@ -98,12 +90,22 @@ export default async function BoardContents({
         return folderId ? query.eq("folder_id", folderId) : query.is("folder_id", null);
       })();
 
-  const [{ data: folderData }, { data: entryData }, { data: allFolderData }, { data: todoData }] =
-    await Promise.all([foldersPromise, entriesQuery, allFoldersPromise, todosPromise]);
+  const [boardFolders, { data: entryData }, { data: todoData }] = await Promise.all([
+    boardFoldersPromise,
+    entriesQuery,
+    todosPromise,
+  ]);
 
-  const folders = (folderData ?? []) as Folder[];
-  const entries = (entryData ?? []) as Entry[];
-  const folderOptions = buildFolderOptions((allFolderData ?? []) as Folder[]);
+  const folders: Folder[] = searching
+    ? []
+    : boardFolders
+        .filter((f) => f.parent_id === folderId)
+        .sort((a, b) => a.title.localeCompare(b.title, "tr"));
+  const entries = ((entryData ?? []) as Entry[]).map(({ content, ...rest }) => ({
+    ...rest,
+    excerpt: stripToText(content).slice(0, 140),
+  }));
+  const folderOptions = buildFolderOptions(boardFolders);
 
   const allTodos = (todoData ?? []) as TodoItem[];
   const todos = allTodos.filter((t) => t.parent_id === null);

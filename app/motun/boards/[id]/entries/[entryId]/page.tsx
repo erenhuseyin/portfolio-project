@@ -7,6 +7,7 @@ import RichView from "@/components/motun/rich-view";
 import VersionHistory from "@/components/motun/version-history";
 import { togglePinned } from "@/app/motun/actions";
 import PinButton from "@/components/motun/pin-button";
+import { getBoardFolders } from "@/lib/motun/queries";
 
 export default async function EntryViewPage({
   params,
@@ -24,7 +25,7 @@ export default async function EntryViewPage({
       .eq("entry_id", entryId)
       .order("created_at", { ascending: false })
       .limit(20),
-    supabase.from("folders").select("id, title, parent_id").eq("board_id", id).is("deleted_at", null),
+    getBoardFolders(id).then((data) => ({ data })), // shared, cached per request
   ]);
 
   if (!entry) notFound();
@@ -60,7 +61,7 @@ export default async function EntryViewPage({
             pinned={typedEntry.pinned}
             action={async () => {
               "use server";
-              await togglePinned(id, entryId, !typedEntry.pinned);
+              return togglePinned(id, entryId, !typedEntry.pinned);
             }}
           />
         </div>

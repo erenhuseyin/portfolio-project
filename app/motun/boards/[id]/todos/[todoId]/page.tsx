@@ -5,6 +5,7 @@ import { priorityLabel, recurrenceLabel, type TodoItem } from "@/lib/motun/types
 import { folderPathFromList } from "@/lib/motun/folders";
 import RichView from "@/components/motun/rich-view";
 import { toggleTodoDone, addSubtask } from "@/app/motun/todos/actions";
+import { getBoardFolders } from "@/lib/motun/queries";
 
 const PRIORITY_COLOR: Record<TodoItem["priority"], string> = {
   dusuk: "bg-gray-100 dark:bg-white/10 text-gray-500 dark:text-white/50",
@@ -28,7 +29,7 @@ export default async function TodoViewPage({
       .eq("parent_id", todoId)
       .is("deleted_at", null)
       .order("created_at", { ascending: true }),
-    supabase.from("folders").select("id, title, parent_id").eq("board_id", id).is("deleted_at", null),
+    getBoardFolders(id).then((data) => ({ data })), // shared, cached per request
   ]);
 
   if (!todo) notFound();

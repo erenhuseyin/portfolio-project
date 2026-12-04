@@ -360,7 +360,7 @@ function Toolbar({ editor, boardId }: { editor: Editor; boardId?: string }) {
               title={c.name}
               onClick={() => editor.chain().focus().setColor(c.hex).run()}
               style={{ backgroundColor: c.hex }}
-              className="h-5 w-5 rounded-full border border-gray-300 dark:border-white/20 hover:scale-110 transition"
+              className="h-7 w-7 md:h-5 md:w-5 rounded-full border border-gray-300 dark:border-white/20 hover:scale-110 transition"
             />
           ))}
         </div>

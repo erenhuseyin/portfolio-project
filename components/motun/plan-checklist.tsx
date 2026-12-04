@@ -2,28 +2,28 @@
 
 import { useState } from "react";
 import type { PlanItem } from "@/lib/motun/types";
-import { movePlanItem } from "@/app/motun/plans/actions";
-import { PlanRow, AddItemForm } from "@/components/motun/plan-week-board";
+import { PlanRow, AddItemForm, usePlanItems } from "@/components/motun/plan-week-board";
 import { PLAN_ITEM_DRAG_TYPE } from "@/lib/motun/dnd";
 
 export default function PlanChecklist({
   period,
   periodStart,
-  items,
+  items: serverItems,
 }: {
   period: "month" | "year";
   periodStart: string;
   items: PlanItem[];
 }) {
   const [dragId, setDragId] = useState<string | null>(null);
+  const { items, toggle, remove, move } = usePlanItems(serverItems);
   const done = items.filter((i) => i.done).length;
   const pct = items.length ? Math.round((done / items.length) * 100) : 0;
 
   function handleDrop(beforeId: string | null) {
     const id = dragId;
     setDragId(null);
-    if (!id || id === beforeId) return;
-    movePlanItem(id, null, beforeId);
+    if (!id) return;
+    move(id, null, beforeId);
   }
 
   return (
@@ -62,6 +62,8 @@ export default function PlanChecklist({
               setDragId(item.id);
             }}
             onDropBefore={() => handleDrop(item.id)}
+            onToggle={() => toggle(item.id)}
+            onDelete={() => remove(item.id)}
           />
         ))}
         {items.length === 0 && (

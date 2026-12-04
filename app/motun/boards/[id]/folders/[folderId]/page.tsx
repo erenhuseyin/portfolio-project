@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
 import type { Folder } from "@/lib/motun/types";
 import { folderPathFromList } from "@/lib/motun/folders";
 import BoardContents from "@/components/motun/board-contents";
+import { getBoard, getBoardFolders } from "@/lib/motun/queries";
 
 type SearchParams = { q?: string; tag?: string };
 
@@ -17,17 +17,14 @@ export default async function FolderDetailPage({
   const { id, folderId } = await params;
   const { q, tag } = await searchParams;
 
-  const supabase = await createClient();
-  const [{ data: folder }, { data: board }, { data: allFolders }] = await Promise.all([
-    supabase.from("folders").select("*").eq("id", folderId).eq("board_id", id).is("deleted_at", null).single(),
-    supabase.from("boards").select("id").eq("id", id).is("deleted_at", null).single(),
-    supabase.from("folders").select("id, title, parent_id").eq("board_id", id).is("deleted_at", null),
-  ]);
+  // Both come from per-request caches the board layout already filled, so no extra queries.
+  const [board, allFolders] = await Promise.all([getBoard(id), getBoardFolders(id)]);
+  const folder = allFolders.find((f) => f.id === folderId);
 
   if (!folder || !board) notFound();
   const typedFolder = folder as Folder;
   const folderPath = folderPathFromList(
-    (allFolders ?? []) as { id: string; title: string; parent_id: string | null }[],
+    allFolders,
     folderId
   );
 
@@ -54,9 +51,9 @@ export default async function FolderDetailPage({
         ))}
       </div>
 
-      <div className="flex items-start justify-between gap-4 mb-4">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4 mb-4">
         <h1 className="text-lg font-semibold text-gray-900 dark:text-white">{typedFolder.title}</h1>
-        <div className="flex items-center gap-3 shrink-0 flex-wrap justify-end">
+        <div className="flex items-center gap-2 sm:gap-3 sm:shrink-0 flex-wrap sm:justify-end">
           <Link
             href={`/motun/boards/${id}/folders/${folderId}/edit`}
             className="text-sm text-gray-400 dark:text-white/30 hover:text-gray-700 dark:hover:text-white transition"
@@ -65,19 +62,19 @@ export default async function FolderDetailPage({
           </Link>
           <Link
             href={`/motun/boards/${id}/folders/new?parent=${folderId}`}
-            className="text-sm rounded-full border border-gray-300 dark:border-white/10 px-4 py-1.5 text-gray-500 dark:text-white/50 hover:text-gray-800 dark:hover:text-white transition"
+            className="text-sm rounded-full border border-gray-300 dark:border-white/10 px-4 py-2 sm:py-1.5 text-gray-500 dark:text-white/50 hover:text-gray-800 dark:hover:text-white transition"
           >
             + Klasör
           </Link>
           <Link
             href={`/motun/boards/${id}/entries/new?folder=${folderId}`}
-            className="text-sm rounded-full border border-gray-300 dark:border-white/10 px-4 py-1.5 text-gray-500 dark:text-white/50 hover:text-gray-800 dark:hover:text-white transition"
+            className="text-sm rounded-full border border-gray-300 dark:border-white/10 px-4 py-2 sm:py-1.5 text-gray-500 dark:text-white/50 hover:text-gray-800 dark:hover:text-white transition"
           >
             + Yeni not
           </Link>
           <Link
             href={`/motun/boards/${id}/todos/new?folder=${folderId}`}
-            className="text-sm rounded-full bg-gray-900 dark:bg-white/10 text-white px-4 py-1.5 hover:bg-gray-950 dark:hover:bg-white/20 transition"
+            className="text-sm rounded-full bg-gray-900 dark:bg-white/10 text-white px-4 py-2 sm:py-1.5 hover:bg-gray-950 dark:hover:bg-white/20 transition"
           >
             + Detaylı görev
           </Link>

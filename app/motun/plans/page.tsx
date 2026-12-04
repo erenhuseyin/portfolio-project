@@ -16,6 +16,7 @@ import {
 import PlanWeekBoard from "@/components/motun/plan-week-board";
 import PlanChecklist from "@/components/motun/plan-checklist";
 import PlanNote from "@/components/motun/plan-note";
+import RichView from "@/components/motun/rich-view";
 import DeleteButton from "@/components/motun/delete-button";
 import { fillWeekFromRoutine, copyPreviousWeek, deletePlan } from "./actions";
 
@@ -47,40 +48,42 @@ export default async function PlansPage({
           ? sp.start ?? monthStart()
           : sp.start ?? yearStart();
 
-  let planQuery = supabase.from("plans").select("*").eq("period_type", period).is("deleted_at", null);
+  // One parallel round-trip: the plan with its items embedded, plus (week view only) the
+  // routine and previous week's item ids for the "fill" buttons. This used to be up to
+  // four sequential queries.
+  let planQuery = supabase
+    .from("plans")
+    .select("*, plan_items(*)")
+    .eq("period_type", period)
+    .is("deleted_at", null)
+    .is("plan_items.deleted_at", null)
+    .order("position", { referencedTable: "plan_items", ascending: true })
+    .order("created_at", { referencedTable: "plan_items", ascending: true });
   planQuery = period === "routine" ? planQuery.is("period_start", null) : planQuery.eq("period_start", periodStart);
-  const { data: planData } = await planQuery.maybeSingle();
-  const plan = (planData as Plan | null) ?? null;
 
-  let items: PlanItem[] = [];
-  if (plan) {
-    const { data } = await supabase
-      .from("plan_items")
-      .select("*")
-      .eq("plan_id", plan.id)
-      .is("deleted_at", null)
-      .order("position", { ascending: true })
-      .order("created_at", { ascending: true });
-    items = (data ?? []) as PlanItem[];
-  }
+  const planItemIds = () =>
+    supabase.from("plans").select("id, plan_items(id)").is("deleted_at", null).is("plan_items.deleted_at", null);
+  const noPlan = Promise.resolve({ data: null });
 
-  // Hafta görünümü: rutin ve geçen hafta madde sayıları ("doldur" butonları için).
-  let routineCount = 0;
-  let prevWeekCount = 0;
-  if (period === "week") {
-    const [{ data: routinePlan }, { data: prevPlan }] = await Promise.all([
-      supabase.from("plans").select("id").eq("period_type", "routine").is("period_start", null).is("deleted_at", null).maybeSingle(),
-      supabase.from("plans").select("id").eq("period_type", "week").eq("period_start", addDays(periodStart as string, -7)).is("deleted_at", null).maybeSingle(),
-    ]);
-    if (routinePlan) {
-      const { count } = await supabase.from("plan_items").select("id", { count: "exact", head: true }).eq("plan_id", routinePlan.id).is("deleted_at", null);
-      routineCount = count ?? 0;
-    }
-    if (prevPlan) {
-      const { count } = await supabase.from("plan_items").select("id", { count: "exact", head: true }).eq("plan_id", prevPlan.id).is("deleted_at", null);
-      prevWeekCount = count ?? 0;
-    }
-  }
+  const [{ data: planData }, { data: routinePlan }, { data: prevPlan }] = await Promise.all([
+    planQuery.maybeSingle(),
+    period === "week"
+      ? planItemIds().eq("period_type", "routine").is("period_start", null).maybeSingle()
+      : noPlan,
+    period === "week"
+      ? planItemIds()
+          .eq("period_type", "week")
+          .eq("period_start", addDays(periodStart as string, -7))
+          .maybeSingle()
+      : noPlan,
+  ]);
+
+  const planRow = planData as (Plan & { plan_items: PlanItem[] | null }) | null;
+  const plan: Plan | null = planRow;
+  const items: PlanItem[] = planRow?.plan_items ?? [];
+  const countItems = (row: unknown) => ((row as { plan_items: unknown[] | null } | null)?.plan_items ?? []).length;
+  const routineCount = countItems(routinePlan);
+  const prevWeekCount = countItems(prevPlan);
 
   const doneCount = items.filter((i) => i.done).length;
   const today = localDateString();
@@ -110,12 +113,12 @@ export default async function PlansPage({
     <div>
       <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
         <h1 className="text-lg font-semibold text-gray-900 dark:text-white">Planlar</h1>
-        <div className="flex items-center gap-1 text-sm">
+        <div className="flex items-center gap-1 text-sm overflow-x-auto">
           {PERIODS.map((p) => (
             <Link
               key={p.value}
               href={`/motun/plans?period=${p.value}`}
-              className={`rounded-full px-3 py-1 transition ${
+              className={`shrink-0 rounded-full px-3 py-1.5 transition ${
                 period === p.value
                   ? "bg-gray-900 dark:bg-white/10 text-white"
                   : "text-gray-500 dark:text-white/50 hover:text-gray-900 dark:hover:text-white"
@@ -126,7 +129,7 @@ export default async function PlansPage({
           ))}
           <Link
             href="/motun/plans?period=routine"
-            className={`rounded-full px-3 py-1 transition ${
+            className={`shrink-0 rounded-full px-3 py-1.5 transition ${
               period === "routine"
                 ? "bg-gray-900 dark:bg-white/10 text-white"
                 : "text-gray-500 dark:text-white/50 hover:text-gray-900 dark:hover:text-white"
@@ -141,10 +144,10 @@ export default async function PlansPage({
         <div className="flex items-center gap-3">
           {period !== "routine" && (
             <>
-              <Link href={prevHref} className="rounded-md border border-gray-300 dark:border-white/10 px-2 py-1 text-sm text-gray-500 dark:text-white/50 hover:text-gray-900 dark:hover:text-white transition">
+              <Link href={prevHref} className="rounded-md border border-gray-300 dark:border-white/10 px-3 py-1.5 text-sm text-gray-500 dark:text-white/50 hover:text-gray-900 dark:hover:text-white transition">
                 ‹
               </Link>
-              <Link href={nextHref} className="rounded-md border border-gray-300 dark:border-white/10 px-2 py-1 text-sm text-gray-500 dark:text-white/50 hover:text-gray-900 dark:hover:text-white transition">
+              <Link href={nextHref} className="rounded-md border border-gray-300 dark:border-white/10 px-3 py-1.5 text-sm text-gray-500 dark:text-white/50 hover:text-gray-900 dark:hover:text-white transition">
                 ›
               </Link>
             </>
@@ -204,7 +207,12 @@ export default async function PlansPage({
 
       <div className="mt-8">
         <h2 className="text-sm font-medium text-gray-500 dark:text-white/50 mb-2">Not</h2>
-        <PlanNote period={period} periodStart={periodStart} note={plan?.note ?? ""} />
+        <PlanNote
+          period={period}
+          periodStart={periodStart}
+          note={plan?.note ?? ""}
+          preview={plan?.note ? <RichView html={plan.note} /> : null}
+        />
       </div>
     </div>
   );

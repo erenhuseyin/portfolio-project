@@ -23,9 +23,11 @@ export async function updateSession(request: NextRequest) {
     }
   );
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  // getClaims() refreshes an expired session (via getSession) and then verifies the JWT.
+  // With asymmetric JWT signing keys it verifies locally against the cached JWKS, so no
+  // Auth server round-trip per request; with a legacy HS256 secret it falls back to getUser().
+  const { data } = await supabase.auth.getClaims();
+  const user = data?.claims?.sub ? data.claims : null;
 
   const { pathname } = request.nextUrl;
   const isLoginRoute = pathname === "/motun/login";

@@ -1,0 +1,21 @@
+/* Motun-only global tweaks (scoped to body.motun so the portfolio is unaffected). */
+
+/* iOS Safari zooms the page when a focused field's font is under 16px. Most Motun inputs
+   use text-sm / text-xs, so on phones bump form fields (and the editor) to 16px. */
+@media (max-width: 639px) {
+  body.motun input:not([type="checkbox"]):not([type="radio"]),
+  body.motun select,
+  body.motun textarea,
+  body.motun [contenteditable="true"] {
+    font-size: 16px;
+  }
+}
+
+/* No grey flash on tap, and no 300ms double-tap-zoom delay on controls. */
+body.motun a,
+body.motun button,
+body.motun summary,
+body.motun label {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}

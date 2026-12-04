@@ -1,6 +1,4 @@
-import { createClient } from "@/lib/supabase/server";
-import { getBoard } from "@/lib/motun/queries";
-import type { Folder } from "@/lib/motun/types";
+import { getBoard, getBoardFolders } from "@/lib/motun/queries";
 import FolderSidebar from "@/components/motun/folder-sidebar";
 
 export default async function BoardLayout({
@@ -12,11 +10,7 @@ export default async function BoardLayout({
 }) {
   const { id } = await params;
 
-  const supabase = await createClient();
-  const [board, { data: folders }] = await Promise.all([
-    getBoard(id),
-    supabase.from("folders").select("*").eq("board_id", id).is("deleted_at", null),
-  ]);
+  const [board, folders] = await Promise.all([getBoard(id), getBoardFolders(id)]);
 
   if (!board) {
     return <>{children}</>;
@@ -24,7 +18,7 @@ export default async function BoardLayout({
 
   return (
     <div className="flex flex-col md:flex-row gap-2 md:gap-6 md:items-start">
-      <FolderSidebar boardId={id} folders={(folders ?? []) as Folder[]} />
+      <FolderSidebar boardId={id} folders={folders} />
       <div className="flex-1 min-w-0">{children}</div>
     </div>
   );

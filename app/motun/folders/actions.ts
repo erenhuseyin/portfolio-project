@@ -5,7 +5,9 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getErrorMessage, validateString } from "@/lib/utils";
 import { softDeleteFolderTree } from "@/lib/motun/soft-delete";
+import { folderSubtreeIds } from "@/lib/motun/folders";
 import type { Folder } from "@/lib/motun/types";
+import type { ActionResult } from "@/lib/motun/action-result";
 
 function folderTarget(boardId: string, parentId: string | null) {
   return parentId ? `/motun/boards/${boardId}/folders/${parentId}` : `/motun/boards/${boardId}`;
@@ -54,7 +56,33 @@ export async function updateFolder(boardId: string, folderId: string, formData: 
   }
 
   const supabase = await createClient();
-  const { error } = await supabase.from("folders").update({ title }).eq("id", folderId);
+  const patch: { title: string; parent_id?: string | null; position?: number } = { title };
+
+  // Optional parent change (the edit form's "Üst klasör" select): the touch-friendly
+  // alternative to dragging folders around in the sidebar.
+  if (formData.has("parent_id")) {
+    const raw = String(formData.get("parent_id") ?? "");
+    const newParentId = raw === "" ? null : raw;
+    const { data: rows } = await supabase
+      .from("folders")
+      .select("id, parent_id")
+      .eq("board_id", boardId)
+      .is("deleted_at", null);
+    const all = (rows ?? []) as { id: string; parent_id: string | null }[];
+    const current = all.find((f) => f.id === folderId);
+
+    if (current && current.parent_id !== newParentId) {
+      if (newParentId && (folderSubtreeIds(all, folderId).has(newParentId) || !all.some((f) => f.id === newParentId))) {
+        redirect(
+          `/motun/boards/${boardId}/folders/${folderId}/edit?error=${encodeURIComponent("Klasör kendi içine taşınamaz.")}`
+        );
+      }
+      patch.parent_id = newParentId;
+      patch.position = all.filter((f) => f.parent_id === newParentId).length;
+    }
+  }
+
+  const { error } = await supabase.from("folders").update(patch).eq("id", folderId);
 
   if (error) {
     redirect(
@@ -75,7 +103,7 @@ export async function deleteFolder(boardId: string, folderId: string, parentId: 
   redirect(folderTarget(boardId, parentId));
 }
 
-export async function moveFolderToRoot(boardId: string, folderId: string) {
+export async function moveFolderToRoot(boardId: string, folderId: string): Promise<ActionResult> {
   const supabase = await createClient();
   const { data: all } = await supabase
     .from("folders")
@@ -85,20 +113,22 @@ export async function moveFolderToRoot(boardId: string, folderId: string) {
 
   const rows = (all ?? []) as { id: string; parent_id: string | null; position: number }[];
   const folder = rows.find((f) => f.id === folderId);
-  if (!folder || folder.parent_id === null) return;
+  if (!folder || folder.parent_id === null) return {};
 
   const rootSiblingCount = rows.filter((f) => f.parent_id === null).length;
-  await supabase
+  const { error } = await supabase
     .from("folders")
     .update({ parent_id: null, position: rootSiblingCount })
     .eq("id", folderId);
+  if (error) return { error: getErrorMessage(error) };
 
   revalidatePath(`/motun/boards/${boardId}`, "layout");
   revalidatePath("/motun");
+  return {};
 }
 
-export async function reorderFolder(boardId: string, folderId: string, targetId: string) {
-  if (folderId === targetId) return;
+export async function reorderFolder(boardId: string, folderId: string, targetId: string): Promise<ActionResult> {
+  if (folderId === targetId) return {};
 
   const supabase = await createClient();
   // Tam satırları çekiyoruz (sadece id/parent_id/position değil): upsert, NOT NULL
@@ -113,7 +143,7 @@ export async function reorderFolder(boardId: string, folderId: string, targetId:
   const rows = (all ?? []) as Folder[];
   const folder = rows.find((f) => f.id === folderId);
   const target = rows.find((f) => f.id === targetId);
-  if (!folder || !target || folder.parent_id !== target.parent_id) return;
+  if (!folder || !target || folder.parent_id !== target.parent_id) return {};
 
   const siblings = rows
     .filter((f) => f.parent_id === folder.parent_id && f.id !== folderId)
@@ -124,8 +154,10 @@ export async function reorderFolder(boardId: string, folderId: string, targetId:
 
   const reordered = siblings.map((f, i) => ({ ...f, position: i }));
 
-  await supabase.from("folders").upsert(reordered);
+  const { error } = await supabase.from("folders").upsert(reordered);
+  if (error) return { error: getErrorMessage(error) };
 
   revalidatePath(`/motun/boards/${boardId}`, "layout");
   revalidatePath("/motun");
+  return {};
 }

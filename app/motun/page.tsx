@@ -134,12 +134,15 @@ export default async function MotunHome({ searchParams }: { searchParams: Promis
       .select("id", { count: "exact", head: true })
       .is("deleted_at", null)
       .gte("updated_at", sevenDaysAgoIso),
+    // This week's items come embedded with the plan row, so there's no second round-trip.
     supabase
       .from("plans")
-      .select("id, period_start")
+      .select("id, period_start, plan_items(*)")
       .eq("period_type", "week")
       .in("period_start", [weekStartStr, nextWeekStartStr])
-      .is("deleted_at", null),
+      .is("deleted_at", null)
+      .is("plan_items.deleted_at", null)
+      .order("position", { referencedTable: "plan_items", ascending: true }),
     supabase.from("calendar_events").select("*").is("deleted_at", null),
   ]);
 
@@ -156,20 +159,11 @@ export default async function MotunHome({ searchParams }: { searchParams: Promis
   const dueSoon = upcomingRows.filter((r) => r.due_date > today);
 
   // Bu haftanın planı + bugünün maddeleri
-  const weekPlans = (weekPlanRows ?? []) as { id: string; period_start: string }[];
+  const weekPlans = (weekPlanRows ?? []) as { id: string; period_start: string; plan_items: PlanItem[] | null }[];
   const thisWeekPlan = weekPlans.find((p) => p.period_start === weekStartStr) ?? null;
   const nextWeekPlanExists = weekPlans.some((p) => p.period_start === nextWeekStartStr);
 
-  let weekItems: PlanItem[] = [];
-  if (thisWeekPlan) {
-    const { data } = await supabase
-      .from("plan_items")
-      .select("*")
-      .eq("plan_id", thisWeekPlan.id)
-      .is("deleted_at", null)
-      .order("position", { ascending: true });
-    weekItems = (data ?? []) as PlanItem[];
-  }
+  const weekItems: PlanItem[] = thisWeekPlan?.plan_items ?? [];
   const todayPlanItems = weekItems.filter((i) => i.day_offset === todayOffset);
   const weekDone = weekItems.filter((i) => i.done).length;
   const weekUndone = weekItems.length - weekDone;

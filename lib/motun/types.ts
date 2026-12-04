@@ -129,6 +129,13 @@ export const EVENT_KIND_COLOR: Record<CalendarEventKind, string> = {
   hatirlatma: "bg-amber-50 dark:bg-amber-500/10 text-amber-600 dark:text-amber-300",
 };
 
+/** Solid dot color per kind (the calendar's compact phone view). */
+export const EVENT_KIND_DOT: Record<CalendarEventKind, string> = {
+  ozel: "bg-pink-500 dark:bg-pink-400",
+  etkinlik: "bg-blue-500 dark:bg-blue-400",
+  hatirlatma: "bg-amber-500 dark:bg-amber-400",
+};
+
 export function eventKindLabel(value: CalendarEventKind): string {
   return EVENT_KINDS.find((k) => k.value === value)?.label ?? value;
 }

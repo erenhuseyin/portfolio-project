@@ -22,6 +22,22 @@ export function buildFolderOptions(folders: Folder[]): { id: string; label: stri
   return options;
 }
 
+/** The folder itself plus every folder nested under it (for "can't move into itself" checks). */
+export function folderSubtreeIds(folders: { id: string; parent_id: string | null }[], rootId: string): Set<string> {
+  const ids = new Set<string>([rootId]);
+  let grew = true;
+  while (grew) {
+    grew = false;
+    for (const f of folders) {
+      if (f.parent_id && ids.has(f.parent_id) && !ids.has(f.id)) {
+        ids.add(f.id);
+        grew = true;
+      }
+    }
+  }
+  return ids;
+}
+
 /**
  * Klasör breadcrumb'ını, o panonun tüm klasörlerini içeren bir listeden
  * bellekte hesaplar. Eskiden her ata için ayrı bir Supabase turu atan

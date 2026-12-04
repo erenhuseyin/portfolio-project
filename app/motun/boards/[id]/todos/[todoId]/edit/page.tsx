@@ -6,6 +6,7 @@ import { buildFolderOptions } from "@/lib/motun/folders";
 import { updateTodo, deleteTodo } from "@/app/motun/todos/actions";
 import TodoForm from "@/components/motun/todo-form";
 import DeleteButton from "@/components/motun/delete-button";
+import { getBoardFolders } from "@/lib/motun/queries";
 
 export default async function EditTodoPage({
   params,
@@ -20,7 +21,7 @@ export default async function EditTodoPage({
   const supabase = await createClient();
   const [{ data: todo }, { data: folders }] = await Promise.all([
     supabase.from("todo_items").select("*").eq("id", todoId).eq("board_id", id).is("deleted_at", null).single(),
-    supabase.from("folders").select("*").eq("board_id", id).is("deleted_at", null),
+    getBoardFolders(id).then((data) => ({ data })), // shared, cached per request
   ]);
 
   if (!todo) notFound();
