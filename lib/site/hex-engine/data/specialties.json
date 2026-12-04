@@ -1,0 +1,6 @@
+{
+  "bazaar": { "tech": "trade", "gold": 2, "marketRateFactor": 1.5 },
+  "barracks": { "tech": "tactics", "veteranUnits": true },
+  "madrasa": { "tech": "writing", "techDiscount": 1 },
+  "harbor": { "tech": "shipbuilding", "coastal": true, "fisheryFood": 1 }
+}

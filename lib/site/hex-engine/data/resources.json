@@ -1,0 +1,5 @@
+{
+  "fruit": { "tech": null },
+  "game": { "tech": "hunting" },
+  "fish": { "tech": "fishing" }
+}

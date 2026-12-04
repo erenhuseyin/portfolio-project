@@ -1,0 +1,12 @@
+{
+  "farm": { "terrain": ["plain"], "tech": null, "cost": { "gold": 3, "labor": 2 }, "yield": { "food": 1 } },
+  "orchard": { "terrain": ["plain"], "resource": "fruit", "tech": null, "cost": { "gold": 2, "labor": 1 }, "yield": { "food": 2 } },
+  "huntingCamp": { "terrain": ["forest"], "resource": "game", "tech": "hunting", "cost": { "gold": 2, "labor": 1 }, "yield": { "food": 2 } },
+  "windmill": { "terrain": ["plain"], "on": "farm", "tech": "irrigation", "cost": { "gold": 5, "labor": 3 }, "yield": { "food": 2 } },
+  "fishery": { "terrain": ["sea"], "shore": true, "tech": "fishing", "cost": { "gold": 4, "labor": 2 }, "yield": { "food": 2, "labor": -1 } },
+  "lumberCamp": { "terrain": ["forest"], "tech": "forestry", "cost": { "gold": 3, "labor": 2 }, "yield": { "gold": 2, "labor": -1 } },
+  "quarry": { "terrain": ["mountain"], "tech": "masonry", "cost": { "gold": 3, "labor": 3 }, "yield": { "gold": 2, "labor": -1 } },
+  "mine": { "terrain": ["mountain"], "tech": "mining", "cost": { "gold": 5, "labor": 3 }, "yield": { "gold": 4, "labor": -2 } },
+  "quarter": { "terrain": ["plain"], "tech": null, "perCity": 2, "noWorker": true, "cost": { "gold": 4, "labor": 2 }, "yield": { "labor": 1 } },
+  "granary": { "terrain": ["plain", "forest"], "tech": "pottery", "perCity": 1, "noWorker": true, "cost": { "gold": 4, "labor": 3 }, "yield": {}, "storage": 5 }
+}

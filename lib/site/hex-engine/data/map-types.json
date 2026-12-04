@@ -1,0 +1,38 @@
+{
+  "archipelago": {
+    "seaShare": 0.4,
+    "smoothing": 2,
+    "edge": [
+      -0.12,
+      -0.03,
+      0.03
+    ],
+    "centre": 0,
+    "landMasses": "many",
+    "minLandShare": 0.43
+  },
+  "continent": {
+    "seaShare": 0.42,
+    "smoothing": 3,
+    "edge": [
+      -0.3,
+      -0.12,
+      0
+    ],
+    "centre": 0.35,
+    "landMasses": "one",
+    "minLandShare": 0.45
+  },
+  "lakes": {
+    "seaShare": 0.16,
+    "smoothing": 2,
+    "edge": [
+      0,
+      0,
+      0
+    ],
+    "centre": 0,
+    "landMasses": "one",
+    "minLandShare": 0.72
+  }
+}

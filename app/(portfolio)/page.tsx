@@ -1,28 +1,16 @@
-"use client";
-
-import About from "@/components/about";
-import Contact from "@/components/contact";
-import Experience from "@/components/experience";
-import Intro from "@/components/intro";
-import Projects from "@/components/projects";
-import SectionDivider from "@/components/section-divider";
-import SkillsSection from "@/components/skills-section";
-import { skillsBackendData, skillsDataFrontend, skillsData } from "@/lib/data";
-import { useTranslations } from "@/lib/hooks";
+import Contact from "@/components/site/contact";
+import Experience from "@/components/site/experience";
+import Hero from "@/components/site/hero";
+import Projects from "@/components/site/projects";
+import Skills from "@/components/site/skills";
 
 export default function Home() {
-  const t = useTranslations();
-
   return (
-    <main className="flex flex-col items-center px-4">
-      <Intro />
-      <SectionDivider />
-      <About />
-      <SkillsSection heading={t.sections.backendSkills} skills={skillsBackendData} />
-      <SkillsSection heading={t.sections.frontendSkills} skills={skillsDataFrontend} />
-      <SkillsSection heading={t.sections.dbDeployment} skills={skillsData} />
-      <Projects />
+    <main className="mx-auto min-h-[80vh] max-w-site px-5 pb-24 sm:px-8">
+      <Hero />
       <Experience />
+      <Skills />
+      <Projects />
       <Contact />
     </main>
   );

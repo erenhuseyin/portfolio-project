@@ -1,0 +1,14 @@
+{
+  "cityGold": [2, 2, 3, 3, 4],
+  "capitalGold": 1,
+  "growth": [15, 35, 70, 120],
+  "cityFood": 1,
+  "capitalFood": 1,
+  "cityLaborBase": 1,
+  "cityLaborPerLevel": 1,
+  "extraWorkers": 1,
+  "storageBase": 4,
+  "storagePerLevel": 2,
+  "marketRate": 0.15,
+  "harvestFood": 3
+}
