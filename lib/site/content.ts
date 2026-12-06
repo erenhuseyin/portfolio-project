@@ -231,6 +231,8 @@ export const experiences: Experience[] = [
     bullets: [
       { tr: "API Gateway üzerinden yönlendirme, Eureka Discovery ile servis keşfi", en: "Routing through an API Gateway, service discovery with Eureka" },
       { tr: "Feign Client ile servisler arası iletişim", en: "Inter-service communication with Feign Client" },
+      { tr: "Çağrı merkezi: gelen aramada arayanın bağış, yardım ve talep geçmişi servislerden toplanıp WebSocket ile temsilci ekranına düşüyor", en: "Call center: on an incoming call, the caller's donation, aid and ticket history is gathered from the services and pushed to the agent's screen over WebSocket" },
+      { tr: "Kurumun web sitelerinin içerikleri (makale, kategori, duyuru, iş ilanı) panel üzerinden yönetiliyor", en: "The organization's websites (articles, categories, announcements, job postings) are managed from the panel" },
       { tr: "Kod yönetimi GitLab üzerinden", en: "Code managed on GitLab" },
     ],
     demo: "crm",
@@ -339,7 +341,7 @@ export const projects: Project[] = [
       tr: "Öğretmen, öğrenci ve veliyi buluşturan, tek kod tabanından çıkan web ve mobil takip uygulaması. Öğretmen yoklama ve gelişim kaydı girer, veli çocuğunu telefondan bildirimlerle takip eder; yöneticiler kurumlarını İstanbul ilçe haritası üzerinden izler. Çok kiracılı yapı, kurum hiyerarşisi ve rol bazlı erişim satır düzeyinde güvenlikle korunur.",
       en: "A web and mobile tracking app for teachers, students and parents, built from one codebase. Teachers log attendance and progress, parents follow their child on the phone with push notifications, and admins watch their units on an Istanbul district map. Multi-tenancy, the org hierarchy and role-based access are enforced with row-level security.",
     },
-    tech: ["Expo", "React Native", "TypeScript", "Expo Router", "Supabase", "PostgreSQL RLS", "Push notifications"],
+    tech: ["Expo", "React Native", "TypeScript", "Expo Router", "Supabase (self-hosted)", "PostgreSQL RLS", "Firebase (FCM)", "Push notifications", "GlitchTip", "Caddy", "Docker"],
   },
   {
     id: "agenda",

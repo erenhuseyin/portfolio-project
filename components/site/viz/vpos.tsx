@@ -9,13 +9,15 @@ import FlowRail from "./flow-rail";
 import ThreeDsGame from "./vpos-3ds";
 import { formatTry, useAnimatedNumber, useFlow } from "./use-flow";
 
-const TRANSFER_NODES = ["BFF", "Transfer", "Fraud", "Ledger", "FAST"];
+const TRANSFER_NODES = {
+  tr: ["BFF", "Transfer", "AML", "EFT", "Dekont"],
+  en: ["BFF", "Transfer", "AML", "EFT", "Receipt"],
+};
 
 /** Virtual POS demo: an online card payment with 3D Secure. */
 export function PosDemo() {
-  const { t } = useSite();
   return (
-    <DemoCard tabs={[{ id: "pos", label: t.vpos.modePos }]}>
+    <DemoCard>
       <ThreeDsGame />
     </DemoCard>
   );
@@ -23,9 +25,8 @@ export function PosDemo() {
 
 /** Money transfer demo: a request walking through the transfer services. */
 export function TransferDemo() {
-  const { t } = useSite();
   return (
-    <DemoCard tabs={[{ id: "transfer", label: t.vpos.modeTransfer }]}>
+    <DemoCard>
       <TransferGame />
     </DemoCard>
   );
@@ -42,7 +43,7 @@ function TransferGame() {
   const [balances, setBalances] = useState(START);
   const [amount, setAmount] = useState(TRANSFER_AMOUNTS[0]);
   const [stage, setStage] = useState<"idle" | "processing" | "sent">("idle");
-  const flow = useFlow(TRANSFER_NODES.length);
+  const flow = useFlow(TRANSFER_NODES.tr.length);
   const sender = useAnimatedNumber(balances.sender);
   const receiver = useAnimatedNumber(balances.receiver);
 
@@ -145,7 +146,7 @@ function TransferGame() {
       </div>
 
       <div className="mt-3">
-        <FlowRail nodes={TRANSFER_NODES} active={flow.active} done={flow.done} />
+        <FlowRail nodes={TRANSFER_NODES[lang]} active={flow.active} done={flow.done} />
       </div>
     </div>
   );

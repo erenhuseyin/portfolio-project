@@ -30,7 +30,7 @@ const TEST_CARDS = [
 
 const T = {
   tr: {
-    nodes: ["Mağaza", "vPOS", "3DS", "Banka", "Dönüş"],
+    nodes: ["Mağaza", "vPOS", "3DS", "Banka", "Callback"],
     host: { checkout: "magaza.test/odeme", acs: "acs.banka.test/3ds", result: "magaza.test/odeme/sonuc" },
     order: "Sipariş · 2 ürün",
     number: "Kart numarası",
@@ -41,7 +41,7 @@ const T = {
     fillDecline: "Reddedilen kart",
     pay: (a: string) => `${a} öde`,
     privacy: "Gerçek kart girmeyin. Hiçbir veri gönderilmez.",
-    errLuhn: "Kart numarası geçersiz (Luhn)",
+    errLuhn: "Geçersiz numara, aşağıdaki test kartlarını dene",
     errExpiry: "Son kullanma tarihi geçersiz",
     routing: ["Sanal POS'a iletiliyor…", "3D Secure sorgulanıyor…", "Bankanın doğrulama sayfasına yönlendiriliyor…"],
     bank: "BANKA · 3D Secure",
@@ -75,7 +75,7 @@ const T = {
     fillDecline: "Declined card",
     pay: (a: string) => `Pay ${a}`,
     privacy: "Don't enter a real card. Nothing is sent.",
-    errLuhn: "Card number is invalid (Luhn)",
+    errLuhn: "Invalid number, try a test card below",
     errExpiry: "Expiry date is invalid",
     routing: ["Sending to the virtual POS…", "Checking 3D Secure enrolment…", "Redirecting to the bank's verification page…"],
     bank: "BANK · 3D Secure",

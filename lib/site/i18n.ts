@@ -26,21 +26,12 @@ export const dict = {
       visit: "Siteyi aç",
       visualSoon: "Görsel yakında",
     },
-    crm: {
-      title: "CRM pipeline",
-      stages: ["Aday", "Temas", "Teklif", "Kazanç"],
-      won: "kazanılan",
-      hint: "Bir karta tıklayıp ilerlet",
-    },
     notFound: {
       title: "Sayfa bulunamadı",
       body: "Aradığın sayfa yok ya da taşınmış olabilir.",
       home: "Ana sayfaya dön",
     },
     vpos: {
-      demo: "etkileşimli demo",
-      modePos: "Sanal POS",
-      modeTransfer: "Para transferi",
       processing: "İşleniyor…",
       sender: "Gönderen",
       receiver: "Alıcı",
@@ -100,21 +91,12 @@ export const dict = {
       visit: "Open site",
       visualSoon: "Visual coming soon",
     },
-    crm: {
-      title: "CRM pipeline",
-      stages: ["Lead", "Contact", "Offer", "Won"],
-      won: "won",
-      hint: "Click a card to move it forward",
-    },
     notFound: {
       title: "Page not found",
       body: "The page you're looking for doesn't exist or may have moved.",
       home: "Back to home",
     },
     vpos: {
-      demo: "interactive demo",
-      modePos: "Virtual POS",
-      modeTransfer: "Money transfer",
       processing: "Processing…",
       sender: "Sender",
       receiver: "Receiver",

@@ -3,7 +3,7 @@
 import { experiences, type Demo, type Experience as Item, type Localized } from "@/lib/site/content";
 import SectionHeading from "./section-heading";
 import { useSite } from "./site-provider";
-import CrmPipeline from "./viz/crm-pipeline";
+import CallCenterDemo from "./viz/call-center";
 import { PosDemo, TransferDemo } from "./viz/vpos";
 
 /*
@@ -11,7 +11,7 @@ import { PosDemo, TransferDemo } from "./viz/vpos";
  * project, each with its bullets always visible and its own demo beside it. Nothing to expand, no tabs.
  */
 
-const demos: Record<Demo, React.ComponentType> = { pos: PosDemo, transfer: TransferDemo, crm: CrmPipeline };
+const demos: Record<Demo, React.ComponentType> = { pos: PosDemo, transfer: TransferDemo, crm: CallCenterDemo };
 
 export default function Experience() {
   const { t } = useSite();
